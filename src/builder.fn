@@ -1,0 +1,584 @@
+package html
+
+import octets
+import std.text
+import vec
+
+// Tells where in a page the next piece is, which changes what it does.
+enum mode {
+    initial
+    beforeHtml
+    beforeHead
+    inHead
+    inNoscript
+    afterHead
+    inBody
+    words
+    inTable
+    tableWords
+    inCaption
+    inColumns
+    inTableBody
+    inRow
+    inCell
+    inTemplate
+    afterBody
+    inFrameset
+    afterFrameset
+    afterAll
+    afterFrames
+}
+
+fn copyMode(from mode) mode {
+    from
+}
+
+// Puts the pieces of a page into a tree, as the standard of HTML has it.
+struct builder {
+    from scanner
+    page Document
+    mode mode
+    // Holds the mode to go back to after words.
+    origin mode
+    // Holds the elements that are open, the outermost first.
+    open vec.Words
+    // Holds the open elements such as `<b>` that go on after wrong ends, and
+    // zeros where a cell or the like starts.
+    active vec.Words
+    templates vec.Vec<mode>
+    // Hold the elements of these names, or 0.
+    head u64
+    form u64
+    // Holds the element that the words of a fragment are for, or 0.
+    context u64
+    // Tells whether a `<frameset>` may still take the place of the body.
+    allowsFrames bool
+    // Tells whether what does not belong in a table goes before it.
+    isFostering bool
+    skipsLine bool
+    isScripted bool
+    tableText octets.Octets
+    // Counts the elements that were copied, with their attributes.
+    copied usize
+
+    // Reads the whole page.
+    fn run(&self) void {
+        while true {
+            const top = self.adjusted()
+            const isForeign = top != 0 && self.page.Space(top) != .Html
+            self.from.hasData = isForeign
+            const one = self.from.next()
+            self.feed(one)
+            if one.sort == .over return
+        }
+    }
+
+    // Handles a piece, over and over while that only changes the mode.
+    fn feed(&self, one token) void {
+        if one.sort == .words {
+            self.feedWords(one.data)
+            return
+        }
+        self.skipsLine = false
+        while self.step(one) {}
+    }
+
+    // Cuts words where spaces and other signs meet, for they do not do the
+    // same everywhere.
+    fn feedWords(&self, all octets.Octets) void {
+        var at usize = 0
+        if self.skipsLine && codeAt(all, 0) == 10 {
+            at = 1
+        }
+        self.skipsLine = false
+        while at < all.Len() {
+            const isBlank = isSpace(all.At(at))
+            var end = at
+            const takesAll = self.mode == .inBody || self.mode == .words
+            while end < all.Len() &&
+                (takesAll || isSpace(all.At(end)) == isBlank)
+            {
+                end += 1
+            }
+            const one = newToken(.words, "", all.Part(at, end))
+            while self.step(one) {}
+            at = end
+        }
+    }
+
+    fn step(&self, one token) bool {
+        if self.isForeign(one) return self.foreign(one)
+        self.stepIn(self.mode, one)
+    }
+
+    // Handles a piece as in a mode. It returns true when the piece has to be
+    // handled again.
+    fn stepIn(&self, mode mode, one token) bool {
+        match mode {
+            initial: self.initial(one)
+            beforeHtml: self.beforeHtml(one)
+            beforeHead: self.beforeHead(one)
+            inHead: self.inHead(one)
+            inNoscript: self.inNoscript(one)
+            afterHead: self.afterHead(one)
+            inBody: self.inBody(one)
+            words: self.inWords(one)
+            inTable: self.inTable(one)
+            tableWords: self.inTableWords(one)
+            inCaption: self.inCaption(one)
+            inColumns: self.inColumns(one)
+            inTableBody: self.inTableBody(one)
+            inRow: self.inRow(one)
+            inCell: self.inCell(one)
+            inTemplate: self.inTemplate(one)
+            afterBody: self.afterBody(one)
+            inFrameset: self.inFrameset(one)
+            afterFrameset: self.afterFrameset(one)
+            afterAll: self.afterAll(one)
+            afterFrames: self.afterFrames(one)
+        }
+    }
+
+    // Returns the innermost open element, or 0.
+    fn top(self) u64 {
+        if self.open.IsEmpty() return 0
+        self.open.At(self.open.Len() - 1)
+    }
+
+    // Returns the innermost open element, or the one that a fragment is for.
+    fn adjusted(self) u64 {
+        if self.context != 0 && self.open.Len() < 2 return self.context
+        self.top()
+    }
+
+    fn pop(&self) void {
+        const gone = self.open.Pop() else {
+            return
+        }
+    }
+
+    // Closes elements up to one with a name.
+    fn popTo(&self, name String) void {
+        while !self.open.IsEmpty() {
+            const node = self.top()
+            self.pop()
+            if self.page.Is(node, name) return
+        }
+    }
+
+    fn popToNode(&self, wanted u64) void {
+        while !self.open.IsEmpty() {
+            const node = self.top()
+            self.pop()
+            if node == wanted return
+        }
+    }
+
+    // Closes elements until the innermost one has one of the names.
+    fn popUntil(&self, names [String]) void {
+        while self.open.Len() > 1 && !self.isTop(names) {
+            self.pop()
+        }
+    }
+
+    fn isTop(self, names [String]) bool {
+        for name in names {
+            if self.page.Is(self.top(), name) return true
+        }
+        false
+    }
+
+    fn isOpen(self, node u64) bool {
+        indexOf(self.open, node).IsSome()
+    }
+
+    fn hasTemplate(self) bool {
+        var at = self.open.Len()
+        while at > 0 {
+            at -= 1
+            if self.page.hasTrait(self.open.At(at), 16384) return true
+        }
+        false
+    }
+
+    fn isInTemplate(self) bool {
+        const isContext = self.context != 0 &&
+            self.page.Is(self.context, "template")
+        isContext || self.hasTemplate()
+    }
+
+    // Tells whether an element ends the search for another one. The traits
+    // are those that `reachOf` returns.
+    fn stops(self, node u64, traits u64) bool {
+        if self.page.Space(node) == .Html {
+            return self.page.hasTrait(node, traits)
+        }
+        traits != 4096 && self.isBorder(node)
+    }
+
+    // Tells whether an element with one of the names is open within reach.
+    fn hasOneOpen(self, names [String], reach i32) bool {
+        for name in names {
+            if self.hasNamed(name, reach) return true
+        }
+        false
+    }
+
+    fn hasOpen(self, name String) bool {
+        self.hasNamed(name, 0)
+    }
+
+    // Tells whether an element with a name is open within reach.
+    fn hasNamed(self, name String, reach i32) bool {
+        const number = self.page.known.At(name, copyNumber) else {
+            return false
+        }
+        const traits = reachOf(reach)
+        var at = self.open.Len()
+        while at > 0 {
+            at -= 1
+            const node = self.open.At(at)
+            if self.page.isNumbered(node, number) return true
+            if self.stops(node, traits) return false
+        }
+        false
+    }
+
+    fn hasOpenNode(self, wanted u64) bool {
+        var at = self.open.Len()
+        while at > 0 {
+            at -= 1
+            const node = self.open.At(at)
+            if node == wanted return true
+            if self.stops(node, 4) return false
+        }
+        false
+    }
+
+    // Closes the elements that may lack their end, except those of a name.
+    fn closeImplied(&self, except String) void {
+        while self.page.hasTrait(self.top(), 8) &&
+            !self.page.Is(self.top(), except)
+        {
+            self.pop()
+        }
+    }
+
+    fn closeWords(&self) void {
+        if self.hasNamed("p", 2) {
+            self.closeImplied("p")
+            self.popTo("p")
+        }
+    }
+
+    // Finds where the next node goes: into a parent, before a node or at the
+    // end.
+    fn placeIn(self, target u64) place {
+        const isTable = self.page.hasTrait(target, 128)
+        if !self.isFostering || !isTable return self.within(target)
+        var at = self.open.Len()
+        while at > 0 {
+            at -= 1
+            const node = self.open.At(at)
+            if self.page.Is(node, "template") return self.within(node)
+            if self.page.Is(node, "table") {
+                const parent = self.page.links.Parent(node)
+                if parent == 0 return self.within(self.open.At(at - 1))
+                return place { parent = parent before = node }
+            }
+        }
+        self.within(self.open.At(0))
+    }
+
+    // The nodes of a template go into its fragment.
+    fn within(self, node u64) place {
+        const inner = self.page.nodes.At(usize.From(node), 5)
+        const parent = inner if inner != 0 else node
+        place { parent = parent before = 0 }
+    }
+
+    fn put(&self, node u64, at place) void {
+        if at.before == 0 {
+            self.page.links.Append(at.parent, node)
+        } else {
+            self.page.links.InsertBefore(node, at.before)
+        }
+    }
+
+    fn addWords(&self, words octets.Octets) void {
+        const at = self.placeIn(self.top())
+        // Words cannot stand outside of all elements.
+        if at.parent == 1 return
+        var near = self.page.links.Last(at.parent)
+        if at.before != 0 {
+            near = self.page.links.Previous(at.before)
+        }
+        if near != 0 && self.page.Kind(near) == .Text {
+            self.page.addData(near, words)
+            return
+        }
+        self.put(self.page.make(.Text, "", words.Copy()), at)
+    }
+
+    // Adds a comment or an instruction.
+    fn addMark(&self, one token, parent u64) void {
+        const kind = Kind.Comment if one.sort == .comment
+        else Kind.Instruction
+        const node = self.page.make(kind, one.name, one.data.Copy())
+        if parent != 0 {
+            self.page.links.Append(parent, node)
+            return
+        }
+        self.put(node, self.placeIn(self.top()))
+    }
+
+    // Opens the element of a tag.
+    fn add(&self, one token) u64 {
+        const node = self.element(one, .Html)
+        self.openNode(node)
+        node
+    }
+
+    fn openNode(&self, node u64) void {
+        // More elements within each other than these are an attack.
+        if self.open.Len() >= 512 {
+            self.pop()
+        }
+        self.put(node, self.placeIn(self.top()))
+        self.open.Push(node)
+    }
+
+    // Adds the element of a tag that has nothing within it.
+    fn addEmpty(&self, one token) void {
+        self.add(one)
+        self.pop()
+    }
+
+    // Opens an element that the page left out.
+    fn addMissing(&self, name String) u64 {
+        const node = self.page.newElement(name, .Html)
+        self.openNode(node)
+        node
+    }
+
+    // Makes the element of a tag.
+    fn element(&self, one token, space Space) u64 {
+        var name = text.Copy(one.name)
+        if space == .Svg {
+            name = svgName(name)
+        }
+        const node = self.page.newElement(name, space)
+        var at usize = 0
+        while at < one.settings.Len() {
+            self.addSetting(node, one, at)
+            at += 1
+        }
+        node
+    }
+
+    // Gives an element the attributes of a tag that it does not have yet.
+    fn addSettings(&self, node u64, one token) void {
+        var known = vec.NewMap<u64>()
+        self.page.EachAttribute(
+            node,
+            fn(name String, value String) void capture(&known) {
+                discardNumber(known.Set(text.Copy(name), 1))
+            }
+        )
+        var at usize = 0
+        while at < one.settings.Len() {
+            var isKnown = false
+            one.settings.Visit(
+                at,
+                fn(it setting) void capture(&isKnown, known) {
+                    isKnown = known.Has(it.name)
+                }
+            )
+            if !isKnown {
+                self.addSetting(node, one, at)
+            }
+            at += 1
+        }
+    }
+
+    // Gives an element one of the attributes of a tag.
+    fn addSetting(&self, node u64, one token, at usize) void {
+        const space = self.page.Space(node)
+        var name = ""
+        var value = ""
+        one.settings.Visit(
+            at,
+            fn(it setting) void capture(&name, &value) {
+                name = text.Copy(it.name)
+                value = text.Copy(it.value)
+            }
+        )
+        const full = foreignName(name, space)
+        var kind u64 = 0
+        if space != .Html {
+            kind = attributeSpace(full)
+        }
+        self.page.addAttribute(node, full, value, kind)
+    }
+
+    // Opens an element whose words are no tags.
+    fn addRaw(&self, one token, reading reading) void {
+        self.add(one)
+        self.from.reading = reading
+        self.from.last = text.Copy(one.name)
+        self.origin = copyMode(self.mode)
+        self.mode = .words
+    }
+
+    // Finds the mode for the elements that are open now.
+    fn resetMode(&self) void {
+        var at = self.open.Len()
+        while at > 0 {
+            at -= 1
+            const isLast = at == 0
+            var node = self.open.At(at)
+            if isLast && self.context != 0 {
+                node = self.context
+            }
+            if self.modeOf(node, isLast) return
+        }
+        self.mode = .inBody
+    }
+
+    fn modeOf(&self, node u64, isLast bool) bool {
+        if self.page.Space(node) != .Html {
+            self.mode = .inBody
+            return isLast
+        }
+        const name = self.page.Name(node)
+        if name == "template" {
+            const now = self.templates.At(
+                self.templates.Len() - 1,
+                copyMode
+            ) else {
+                return false
+            }
+            self.mode = now
+            return true
+        }
+        if name == "html" {
+            const hasHead = self.head != 0
+            self.mode = .afterHead if hasHead else .beforeHead
+            return true
+        }
+        const found = modeNamed(name, isLast) else {
+            self.mode = .inBody
+            return isLast
+        }
+        self.mode = found
+        true
+    }
+
+    fn pushTemplate(&self, mode mode) void {
+        self.templates.Push(copyMode(mode))
+        self.mode = mode
+    }
+
+    fn popTemplate(&self) void {
+        const gone = self.templates.Pop() else {
+            return
+        }
+    }
+}
+
+// Where a node goes.
+struct place {
+    parent u64
+    before u64
+}
+
+fn modeNamed(name String, isLast bool) Option<mode> {
+    if !isLast {
+        if name == "td" || name == "th" return .Some(.inCell)
+        if name == "head" return .Some(.inHead)
+    }
+    if name == "body" return .Some(.inBody)
+    if name == "frameset" return .Some(.inFrameset)
+    tableMode(name)
+}
+
+fn tableMode(name String) Option<mode> {
+    if name == "tr" return .Some(.inRow)
+    if name == "caption" return .Some(.inCaption)
+    if name == "colgroup" return .Some(.inColumns)
+    if name == "table" return .Some(.inTable)
+    const isBody = isOneOf(name, ["tbody", "tfoot", "thead"])
+    if isBody return .Some(.inTableBody)
+    .None
+}
+
+fn foreignName(name String, space Space) String {
+    if space == .Svg return svgAttribute(name)
+    if space == .Math && name == "definitionurl" return "definitionURL"
+    text.Copy(name)
+}
+
+fn indexOf(all vec.Words, wanted u64) Option<usize> {
+    var at = all.Len()
+    while at > 0 {
+        at -= 1
+        if all.At(at) == wanted return .Some(at)
+    }
+    .None
+}
+
+fn removeAt(&all vec.Words, index usize) void {
+    var at = index + 1
+    while at < all.Len() {
+        all.Set(at - 1, all.At(at))
+        at += 1
+    }
+    all.Resize(all.Len() - 1, 0)
+}
+
+fn removeNode(&all vec.Words, node u64) void {
+    const at = indexOf(all, node) else {
+        return
+    }
+    removeAt(&all, at)
+}
+
+fn insertAt(&all vec.Words, index usize, value u64) void {
+    all.Push(value)
+    var at = all.Len() - 1
+    while at > index {
+        all.Set(at, all.At(at - 1))
+        at -= 1
+    }
+    all.Set(index, value)
+}
+
+fn newBuilder(value String, isScripted bool) builder {
+    builder {
+        from = newScanner(value)
+        page = newDocument()
+        mode = .initial
+        origin = .initial
+        open = vec.NewWords()
+        active = vec.NewWords()
+        templates = vec.New<mode>()
+        head = 0
+        form = 0
+        context = 0
+        allowsFrames = true
+        isFostering = false
+        skipsLine = false
+        isScripted = isScripted
+        tableText = octets.New()
+        copied = 0
+    }
+}
+
+// Returns the traits that end a search: 0 is for the usual one, 1 for lists,
+// 2 for buttons and 3 for tables.
+fn reachOf(reach i32) u64 {
+    if reach == 1 return 1028
+    if reach == 2 return 2052
+    if reach == 3 return 4096
+    4
+}

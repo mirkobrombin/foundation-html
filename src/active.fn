@@ -1,0 +1,256 @@
+package html
+
+import std.text
+import vec
+
+methods builder {
+    // Keeps an element such as `<b>`, so that it goes on after wrong ends.
+    fn keep(&self, node u64) void {
+        var same = 0
+        var first = self.active.Len()
+        var count usize = 0
+        var at = self.active.Len()
+        while at > 0 && self.active.At(at - 1) != 0 {
+            at -= 1
+            count += 1
+            if self.isAlike(self.active.At(at), node) {
+                same += 1
+                first = at
+            }
+        }
+        // More elements than these are an attack.
+        if count >= 256 {
+            removeAt(&self.active, at)
+        } else {
+            if same >= 3 {
+                removeAt(&self.active, first)
+            }
+        }
+        self.active.Push(node)
+    }
+
+    // Tells whether two elements have the same name and attributes.
+    fn isAlike(self, left u64, right u64) bool {
+        const one = usize.From(left)
+        const other = usize.From(right)
+        if self.page.nodes.At(one, 2) != self.page.nodes.At(other, 2) {
+            return false
+        }
+        const count = self.page.countAttributes(left)
+        if count != self.page.countAttributes(right) return false
+        if count == 0 return true
+        var values = vec.NewMap<String>()
+        self.page.EachAttribute(
+            left,
+            fn(name String, value String) void capture(&values) {
+                discardText(values.Set(text.Copy(name), text.Copy(value)))
+            }
+        )
+        var isSame = true
+        self.page.EachAttribute(
+            right,
+            fn(name String, value String) void capture(&isSame, values) {
+                const old = values.At(name, text.Copy) else {
+                    isSame = false
+                    return
+                }
+                isSame = isSame && old == value
+            }
+        )
+        isSame
+    }
+
+    // Copies an element without what is within it. Few bytes can ask for many
+    // copies, so all of them are counted.
+    fn copyOf(&self, node u64) u64 {
+        const count = self.page.countAttributes(node)
+        self.copied += count + 1
+        self.page.twin(node)
+    }
+
+    // Tells whether a page asks for more copies than any honest one does.
+    fn isGreedy(self) bool {
+        self.copied > self.from.data.Len() + 10000
+    }
+
+    // Opens the elements again that wrong ends had closed.
+    fn reopen(&self) void {
+        if self.isGreedy() return
+        var at = self.active.Len()
+        while at > 0 {
+            const node = self.active.At(at - 1)
+            if node == 0 || self.isOpen(node) {
+                break
+            }
+            at -= 1
+        }
+        while at < self.active.Len() {
+            const old = self.active.At(at)
+            const node = self.copyOf(old)
+            self.openNode(node)
+            self.active.Set(at, node)
+            at += 1
+        }
+    }
+
+    // Forgets the elements back to where a cell or the like started.
+    fn clearActive(&self) void {
+        while !self.active.IsEmpty() {
+            const last = self.active.Pop() else {
+                return
+            }
+            if last == 0 return
+        }
+    }
+
+    // Finds an element with a name since the last mark.
+    fn activeNamed(self, name String) u64 {
+        var at = self.active.Len()
+        while at > 0 {
+            at -= 1
+            const node = self.active.At(at)
+            if node == 0 return 0
+            if self.page.isNamed(node, name) return node
+        }
+        0
+    }
+
+    // Closes an element such as `<b>` whose end may be in the wrong place:
+    // what it holds is cut so that each part has an element of its own.
+    fn adopt(&self, name String) void {
+        const top = self.top()
+        const isKept = indexOf(self.active, top).IsSome()
+        if self.page.Is(top, name) && !isKept {
+            self.pop()
+            return
+        }
+        var count = 0
+        while count < 8 {
+            const node = self.activeNamed(name)
+            if node == 0 {
+                self.closeOther(name)
+                return
+            }
+            if !self.adoptOnce(node) return
+            count += 1
+        }
+    }
+
+    fn adoptOnce(&self, node u64) bool {
+        const place = indexOf(self.open, node) else {
+            removeNode(&self.active, node)
+            return false
+        }
+        if !self.hasOpenNode(node) return false
+        var below = place + 1
+        while below < self.open.Len() &&
+            !self.isSpecialNode(self.open.At(below))
+        {
+            below += 1
+        }
+        if below >= self.open.Len() || self.isGreedy() {
+            self.popToNode(node)
+            removeNode(&self.active, node)
+            return false
+        }
+        const block = self.open.At(below)
+        const above = self.open.At(place - 1)
+        const mark = self.cut(node, block, below)
+        const last = mark.last
+        self.page.links.Unlink(last)
+        self.put(last, self.placeIn(above))
+        const twin = self.copyOf(node)
+        self.page.links.MoveAll(block, twin)
+        self.page.links.Append(block, twin)
+        self.moveMark(node, twin, mark.after)
+        removeNode(&self.open, node)
+        const under = indexOf(self.open, block) else {
+            return false
+        }
+        insertAt(&self.open, under + 1, twin)
+        true
+    }
+
+    // Puts the new element where the old one was, or after the first of those
+    // that were made anew.
+    fn moveMark(&self, node u64, twin u64, after u64) void {
+        const old = indexOf(self.active, node) else {
+            return
+        }
+        if after == 0 {
+            self.active.Set(old, twin)
+            return
+        }
+        removeAt(&self.active, old)
+        const at = indexOf(self.active, after) else {
+            return
+        }
+        insertAt(&self.active, at + 1, twin)
+    }
+
+    // Makes anew the elements between the one that ends and a block in it.
+    fn cut(&self, node u64, block u64, below usize) cutting {
+        var last = block
+        var after u64 = 0
+        var at = below
+        var count = 0
+        while at > 0 {
+            at -= 1
+            count += 1
+            const inner = self.open.At(at)
+            if inner == node {
+                break
+            }
+            const kept = indexOf(self.active, inner)
+            if kept.IsNone() || count > 3 {
+                removeNode(&self.active, inner)
+                removeAt(&self.open, at)
+                continue
+            }
+            const twin = self.copyOf(inner)
+            replaceNode(&self.active, inner, twin)
+            self.open.Set(at, twin)
+            if last == block {
+                after = twin
+            }
+            self.page.links.Append(twin, last)
+            last = twin
+        }
+        cutting { last = last after = after }
+    }
+
+    fn isSpecialNode(self, node u64) bool {
+        if self.page.Space(node) == .Html return self.page.hasTrait(node, 1)
+        self.isBorder(node)
+    }
+
+    // Closes an element without rules of its own.
+    fn closeOther(&self, name String) void {
+        var at = self.open.Len()
+        while at > 0 {
+            at -= 1
+            const node = self.open.At(at)
+            if self.page.Is(node, name) {
+                self.closeImplied(name)
+                self.popToNode(node)
+                return
+            }
+            if self.isSpecialNode(node) return
+        }
+    }
+}
+
+// What is left after elements were cut.
+struct cutting {
+    // Holds the outermost of the new elements, or the block itself.
+    last u64
+    // Holds the first new element, or 0.
+    after u64
+}
+
+fn replaceNode(&all vec.Words, old u64, next u64) void {
+    const at = indexOf(all, old) else {
+        return
+    }
+    all.Set(at, next)
+}

@@ -1,0 +1,181 @@
+package html
+
+import octets
+import std.fs
+
+fn readData(path String) octets.Octets {
+    const all = fs.ReadTextSync("testdata/" + path, 4194304) else {
+        panic("file is missing")
+    }
+    octets.FromText(all)
+}
+
+fn quote(value String) String {
+    const data = octets.FromText(value)
+    var out = octets.New()
+    var at usize = 0
+    while at < data.Len() {
+        const code = data.At(at)
+        // The signs of U+0080 to U+009F are two bytes, the first always 194.
+        const isHigh = code == 194 && codeAt(data, at + 1) < 160
+        if isHigh {
+            at += 1
+            addQuoted(&out, data.At(at))
+        } else {
+            const isMark = code == 37 || code == 124 || code == 61
+            if isMark || code < 32 || code == 127 {
+                addQuoted(&out, code)
+            } else {
+                out.Push(code)
+            }
+        }
+        at += 1
+    }
+    wordsOf(out)
+}
+
+fn addQuoted(&out octets.Octets, code u64) void {
+    const digits = octets.FromText("0123456789ABCDEF")
+    out.Push(37)
+    out.Push(digits.At(usize.From(code >> 4)))
+    out.Push(digits.At(usize.From(code & 15)))
+}
+
+fn unquote(data octets.Octets) String {
+    var out = octets.New()
+    var at usize = 0
+    while at < data.Len() {
+        const code = data.At(at)
+        if code == 37 {
+            const high = digitAt(data, at + 1) << 4
+            out.PushCode(high | digitAt(data, at + 2))
+            at += 3
+            continue
+        }
+        out.Push(code)
+        at += 1
+    }
+    wordsOf(out)
+}
+
+fn digitAt(data octets.Octets, at usize) u64 {
+    const code = data.At(at)
+    if code >= 65 return code - 55
+    code - 48
+}
+
+fn quoteId(id Option<String>) String {
+    match id {
+        Some(value): quote(value)
+        None: "(none)"
+    }
+}
+
+fn lineOf(one token) String {
+    match one.sort {
+        doctype: {
+            const last = "quirky" if one.isQuirky else "fine"
+            "D " + quote(one.name) + "|" + quoteId(one.public) + "|" +
+                quoteId(one.system) + "|" + last
+        }
+        start: {
+            var out = "S " + quote(one.name)
+            one.settings.Each(fn(at usize, it setting) void capture(&out) {
+                out += "|" + quote(it.name) + "=" + quote(it.value)
+            })
+            if one.isClosed {
+                out += "|/"
+            }
+            out
+        }
+        end: "E " + quote(one.name)
+        comment: "C " + quote(wordsOf(one.data))
+        instruction: {
+            "P " + quote(one.name) + "|" + quote(wordsOf(one.data))
+        }
+        words: "T " + quote(wordsOf(one.data))
+        over: ""
+    }
+}
+
+fn readingOf(name String) reading {
+    if name == "letters" return .letters
+    if name == "raw" return .raw
+    if name == "script" return .script
+    if name == "plain" return .plain
+    .tags
+}
+
+// Reads all pieces of a text, with words that follow each other as one.
+fn piecesOf(state String, last String, source String) String {
+    var from = newScanner(source)
+    from.reading = readingOf(state)
+    from.last = last + ""
+    var out = ""
+    if state == "data" {
+        from = newScanner("<![CDATA[" + source)
+        from.hasData = true
+    }
+    var words = octets.New()
+    while true {
+        const one = from.next()
+        if one.sort == .words {
+            words.Add(one.data)
+            continue
+        }
+        if !words.IsEmpty() {
+            const whole = replace words with octets.New()
+            out += lineOf(newToken(.words, "", $whole)) + "\n"
+        }
+        if one.sort == .over return out
+        out += lineOf(one) + "\n"
+    }
+    out
+}
+
+fn endOfLine(data octets.Octets, at usize) usize {
+    const out = data.Find(10, at) else {
+        return data.Len()
+    }
+    out
+}
+
+fn checkPiece(data octets.Octets, start usize, end usize) i32 {
+    const line = endOfLine(data, start)
+    const first = data.Find(124, start) else {
+        panic("example is broken")
+    }
+    const second = data.Find(124, first + 1) else {
+        panic("example is broken")
+    }
+    const state = wordsIn(data, start + 2, first)
+    const last = wordsIn(data, first + 1, second)
+    const source = unquote(data.Part(second + 1, line))
+    const wanted = wordsIn(data, line + 1, end)
+    const got = piecesOf(state, last, source)
+    if got == wanted return 0
+    print(
+        "--- " + wordsIn(data, start, line) + "\n--- wanted\n" + wanted +
+        "--- got\n" + got
+    )
+    1
+}
+
+test "all pieces of html5lib" {
+    const data = readData("pieces.txt")
+    const head = octets.FromText("\nI ")
+    var faults = 0
+    var at usize = 0
+    while at < data.Len() {
+        var next = data.Len()
+        match data.FindPart(head, at) {
+            Some(found): {
+                next = found + 1
+            }
+            None: {}
+        }
+        faults += checkPiece(data, at, next)
+        at = next
+    }
+    expect(faults == 0)
+}

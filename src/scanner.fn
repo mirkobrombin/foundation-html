@@ -1,0 +1,639 @@
+package html
+
+import entities
+import octets
+import std.text
+import vec
+
+// Tells what a piece of a page is.
+enum sort {
+    start
+    end
+    words
+    comment
+    instruction
+    doctype
+    over
+}
+
+// An attribute of a tag.
+struct setting {
+    name String
+    value String
+}
+
+// A piece of a page: a tag, words, a comment and so on.
+struct token {
+    sort sort
+    name String
+    settings vec.Vec<setting>
+    names vec.Map<u64>
+    // Tells whether a tag ends with `/>`.
+    isClosed bool
+    data octets.Octets
+    // Hold the names that a doctype may give.
+    public Option<String>
+    system Option<String>
+    isQuirky bool
+
+    // Adds an attribute, unless there is one of that name.
+    fn add(&self, name String, value String) void {
+        const count = self.settings.Len()
+        // Names are looked up in a map only when there are many.
+        if count < 16 {
+            if self.value(name).IsSome() return
+        } else {
+            self.fillNames()
+            if self.names.Has(name) return
+            discardNumber(self.names.Set(text.Copy(name), 1))
+        }
+        const one = setting { name = text.Copy(name) value = text.Copy(value) }
+        self.settings.Push($one)
+    }
+
+    fn fillNames(&self) void {
+        if self.names.Len() != 0 return
+        var names = vec.NewMap<u64>()
+        self.settings.Each(fn(at usize, one setting) void capture(&names) {
+            discardNumber(names.Set(text.Copy(one.name), 1))
+        })
+        self.names = names
+    }
+
+    // Returns the value of an attribute.
+    fn value(self, name String) Option<String> {
+        var out Option<String> = .None
+        self.settings.Each(
+            fn(at usize, one setting) void capture(&out, name) {
+                if text.Equal(one.name, name) {
+                    out = .Some(text.Copy(one.value))
+                }
+            }
+        )
+        out
+    }
+}
+
+fn newToken(sort sort, name String, $data octets.Octets) token {
+    token {
+        sort = sort
+        name = text.Copy(name)
+        settings = vec.New<setting>()
+        names = vec.NewMap<u64>()
+        isClosed = false
+        data = data
+        public = .None
+        system = .None
+        isQuirky = false
+    }
+}
+
+// Tells how the words after a tag are read.
+enum reading {
+    // Tags, words and references.
+    tags
+    // Words and references up to the end of the element.
+    letters
+    // Words up to the end of the element.
+    raw
+    // A program up to its end.
+    script
+    // Words up to the end of the page.
+    plain
+}
+
+// Tells where in a program a place is.
+struct program {
+    // Tells whether `<!--` is before it.
+    isHidden bool
+    // Tells whether a `<script` is before it, within `<!--`.
+    isInner bool
+    dashes i32
+
+    fn pass(&self, code u64) void {
+        if code == 62 && self.dashes > 1 {
+            self.isHidden = false
+            self.isInner = false
+        }
+        self.dashes = self.dashes + 1 if code == 45 else 0
+    }
+}
+
+// Cuts a page into its pieces.
+struct scanner {
+    data octets.Octets
+    at usize
+    reading reading
+    // Holds the element whose end is searched.
+    last String
+    // Tells whether `<![CDATA[` counts, as it does in SVG and MathML.
+    hasData bool
+
+    fn next(&self) token {
+        while self.at < self.data.Len() {
+            const found = self.piece() else {
+                continue
+            }
+            return found
+        }
+        newToken(.over, "", octets.New())
+    }
+
+    // Reads a piece, or goes past something that is none.
+    fn piece(&self) Option<token> {
+        match self.reading {
+            tags: {
+                if self.startsTag(self.at) {
+                    return self.tag()
+                }
+                .Some(self.words())
+            }
+            letters: self.upToEnd(true)
+            raw: self.upToEnd(false)
+            script: self.program()
+            plain: {
+                const end = self.data.Len()
+                .Some(self.rawWords(end))
+            }
+        }
+    }
+
+    fn startsTag(self, at usize) bool {
+        if self.data.At(at) != 60 return false
+        const next = codeAt(self.data, at + 1)
+        const isSign = next == 33 || next == 47 || next == 63
+        if next == 47 && at + 2 >= self.data.Len() return false
+        isSign || isLetter(next)
+    }
+
+    // Reads words up to the next tag.
+    fn words(&self) token {
+        var out = octets.New()
+        var from = self.at
+        while self.at < self.data.Len() {
+            const code = self.data.At(self.at)
+            if code == 60 && self.startsTag(self.at) {
+                break
+            }
+            if code == 38 {
+                out.AddPart(self.data, from, self.at)
+                self.reference(&out, false)
+                from = self.at
+                continue
+            }
+            self.at += 1
+        }
+        out.AddPart(self.data, from, self.at)
+        newToken(.words, "", $out)
+    }
+
+    // Adds what the reference at the place stands for, or the `&`.
+    fn reference(&self, &out octets.Octets, isValue bool) void {
+        const found = entities.Reference(self.data, self.at, isValue) else {
+            out.Push(38)
+            self.at += 1
+            return
+        }
+        out.AddText(found.Text)
+        self.at += found.Size
+    }
+
+    fn rawWords(&self, end usize) token {
+        const out = safeWords(self.data, self.at, end)
+        self.at = end
+        newToken(.words, "", $out)
+    }
+
+    // Reads words up to the end of the element, or that end.
+    fn upToEnd(&self, hasReferences bool) Option<token> {
+        const end = self.endOf(self.at)
+        if end == self.at {
+            self.reading = .tags
+            return self.tag()
+        }
+        if !hasReferences return .Some(self.rawWords(end))
+        const part = safeWords(self.data, self.at, end)
+        self.at = end
+        const words = octets.FromText(entities.Decode(wordsOf(part)))
+        .Some(newToken(.words, "", $words))
+    }
+
+    // Finds the end tag of the element, or the end of the page.
+    fn endOf(self, start usize) usize {
+        var at = start
+        while true {
+            const next = self.data.Find(60, at) else {
+                return self.data.Len()
+            }
+            if self.isEnd(next) return next
+            at = next + 1
+        }
+        at
+    }
+
+    fn isEnd(self, at usize) bool {
+        if codeAt(self.data, at + 1) != 47 || self.last == "" return false
+        const after = at + 2 + octets.FromText(self.last).Len()
+        holdsAt(self.data, at + 2, self.last) && self.endsName(after)
+    }
+
+    fn endsName(self, at usize) bool {
+        const code = codeAt(self.data, at)
+        isSpace(code) || code == 47 || code == 62
+    }
+
+    // Reads a program up to its end. An end within `<!--` does not count when
+    // a `<script` is before it.
+    fn program(&self) Option<token> {
+        const end = self.programEnd()
+        if end == self.at {
+            self.reading = .tags
+            return self.tag()
+        }
+        .Some(self.rawWords(end))
+    }
+
+    fn programEnd(self) usize {
+        var at = self.at
+        var now = program { isHidden = false isInner = false dashes = 0 }
+        while at < self.data.Len() {
+            const code = self.data.At(at)
+            if code == 60 {
+                if self.isEnd(at) && !now.isInner return at
+                const size = self.openProgram(&now, at)
+                if size > 0 {
+                    at += size
+                    continue
+                }
+            }
+            now.pass(code)
+            at += 1
+        }
+        self.data.Len()
+    }
+
+    // Looks at a `<` in a program. It returns how many signs to go past.
+    fn openProgram(self, &now program, at usize) usize {
+        if self.isEnd(at) {
+            now.isInner = false
+        }
+        if now.isHidden {
+            now.isInner = now.isInner || self.isScript(at)
+            return 0
+        }
+        if !self.startsComment(at) return 0
+        now.isHidden = true
+        // The dashes of `<!--` count for the end too.
+        now.dashes = 2
+        4
+    }
+
+    fn isScript(self, at usize) bool {
+        // Most tags are others, so the first letter tells enough.
+        if lowerCode(codeAt(self.data, at + 1)) != 115 return false
+        holdsAt(self.data, at + 1, "script") && self.endsName(at + 7)
+    }
+
+    fn startsComment(self, at usize) bool {
+        codeAt(self.data, at + 1) == 33 && holdsAt(self.data, at, "<!--")
+    }
+
+    // Reads what starts with a `<`.
+    fn tag(&self) Option<token> {
+        const next = codeAt(self.data, self.at + 1)
+        if next == 33 return .Some(self.mark())
+        if next == 63 return .Some(self.instruction())
+        if next != 47 {
+            self.at += 1
+            return self.wholeTag(.start)
+        }
+        const after = codeAt(self.data, self.at + 2)
+        if isLetter(after) {
+            self.at += 2
+            return self.wholeTag(.end)
+        }
+        if after == 62 {
+            self.at += 3
+            return .None
+        }
+        .Some(self.bogus(self.at + 2))
+    }
+
+    // Reads all up to the next `>` as a comment, as browsers do with what they
+    // do not know.
+    fn bogus(&self, start usize) token {
+        const end = self.data.Find(62, start) else {
+            const size = self.data.Len()
+            self.at = size
+            return newToken(.comment, "", safeWords(self.data, start, size))
+        }
+        self.at = end + 1
+        newToken(.comment, "", safeWords(self.data, start, end))
+    }
+
+    // Reads the name of a tag and its attributes.
+    fn wholeTag(&self, sort sort) Option<token> {
+        const start = self.at
+        while self.at < self.data.Len() && !self.endsName(self.at) {
+            self.at += 1
+        }
+        const name = safeWords(self.data, start, self.at)
+        const low = wordsOf(loweredPart(name, 0, name.Len()))
+        var out = newToken(sort, low, octets.New())
+        while self.at < self.data.Len() {
+            const code = self.data.At(self.at)
+            if code == 62 {
+                self.at += 1
+                return .Some(out)
+            }
+            if isSpace(code) || code == 47 {
+                self.at += 1
+                out.isClosed = code == 47 && codeAt(self.data, self.at) == 62
+                continue
+            }
+            self.setting(&out)
+        }
+        // The page ends within the tag, which does not count then.
+        .None
+    }
+
+    fn setting(&self, &out token) void {
+        const start = self.at
+        self.at += 1
+        while self.at < self.data.Len() && !self.endsSetting() {
+            self.at += 1
+        }
+        const name = safeWords(self.data, start, self.at)
+        const low = wordsOf(loweredPart(name, 0, name.Len()))
+        self.skipSpaces()
+        var value = ""
+        if codeAt(self.data, self.at) == 61 {
+            self.at += 1
+            self.skipSpaces()
+            value = self.settingValue()
+        }
+        out.add(low, value)
+    }
+
+    fn endsSetting(self) bool {
+        self.endsName(self.at) || self.data.At(self.at) == 61
+    }
+
+    fn skipSpaces(&self) void {
+        while isSpace(codeAt(self.data, self.at)) {
+            self.at += 1
+        }
+    }
+
+    fn settingValue(&self) String {
+        const first = codeAt(self.data, self.at)
+        if first == 62 return ""
+        const isQuoted = first == 34 || first == 39
+        if isQuoted {
+            self.at += 1
+        }
+        var out = octets.New()
+        while self.at < self.data.Len() {
+            const code = self.data.At(self.at)
+            const isPlainEnd = isSpace(code) || code == 62
+            if (isQuoted && code == first) || (!isQuoted && isPlainEnd) {
+                break
+            }
+            if code == 38 {
+                self.reference(&out, true)
+                continue
+            }
+            if code == 0 {
+                out.PushCode(65533)
+            } else {
+                out.Push(code)
+            }
+            self.at += 1
+        }
+        if isQuoted && self.at < self.data.Len() {
+            self.at += 1
+        }
+        wordsOf(out)
+    }
+
+    // Reads what starts with `<!`.
+    fn mark(&self) token {
+        const start = self.at + 2
+        if holdsAt(self.data, start, "--") return self.comment(start + 2)
+        if holdsAt(self.data, start, "doctype") {
+            self.at = start + 7
+            return self.doctype()
+        }
+        const isData = self.data.Holds(octets.FromText("[CDATA["), start)
+        if !self.hasData || !isData return self.bogus(start)
+        const end = self.data.FindPart(octets.FromText("]]>"), start) else {
+            self.at = self.data.Len()
+            const rest = self.data.Part(start + 7, self.data.Len())
+            return newToken(.words, "", $rest)
+        }
+        self.at = end + 3
+        newToken(.words, "", self.data.Part(start + 7, end))
+    }
+
+    fn comment(&self, start usize) token {
+        if codeAt(self.data, start) == 62 {
+            self.at = start + 1
+            return newToken(.comment, "", octets.New())
+        }
+        if holdsAt(self.data, start, "->") {
+            self.at = start + 2
+            return newToken(.comment, "", octets.New())
+        }
+        var at = start
+        while at < self.data.Len() {
+            if holdsAt(self.data, at, "-->") {
+                self.at = at + 3
+                return newToken(.comment, "", safeWords(self.data, start, at))
+            }
+            if holdsAt(self.data, at, "--!>") {
+                self.at = at + 4
+                return newToken(.comment, "", safeWords(self.data, start, at))
+            }
+            at = nextDash(self.data, at + 1)
+        }
+        self.at = self.data.Len()
+        const end = withoutCommentEnd(self.data, start)
+        newToken(.comment, "", safeWords(self.data, start, end))
+    }
+
+    fn instruction(&self) token {
+        const start = self.at + 1
+        var end = start + 1
+        const first = codeAt(self.data, end)
+        while isTargetSign(codeAt(self.data, end)) {
+            end += 1
+        }
+        const isName = isLetter(first) || first == 95
+        if !isName && start + 1 < self.data.Len() return self.bogus(start)
+        const next = codeAt(self.data, end)
+        const isOver = isSpace(next) || next == 63 || next == 62
+        const name = wordsIn(self.data, start + 1, end)
+        const isKept = isOneOf(lowered(name), ["xml", "xml-stylesheet"])
+        if end < self.data.Len() && (!isOver || isKept) {
+            return self.bogus(start)
+        }
+        const close = self.data.Find(62, end) else {
+            self.at = self.data.Len()
+            return newToken(.over, "", octets.New())
+        }
+        self.at = close + 1
+        var from = end
+        while isSpace(codeAt(self.data, from)) {
+            from += 1
+        }
+        const isMarked = close > from && self.data.At(close - 1) == 63
+        const last = close - 1 if isMarked else close
+        newToken(.instruction, name, safeWords(self.data, from, last))
+    }
+
+    // Reads what follows `<!DOCTYPE`.
+    fn doctype(&self) token {
+        self.skipSpaces()
+        const start = self.at
+        while self.at < self.data.Len() && !self.endsDoctypeName() {
+            self.at += 1
+        }
+        const name = safeWords(self.data, start, self.at)
+        const low = wordsOf(loweredPart(name, 0, name.Len()))
+        var out = newToken(.doctype, low, octets.New())
+        out.isQuirky = name.IsEmpty()
+        self.skipSpaces()
+        const isPublic = holdsAt(self.data, self.at, "public")
+        const isSystem = holdsAt(self.data, self.at, "system")
+        if isPublic || isSystem {
+            self.at += 6
+            self.skipSpaces()
+            self.doctypeIds(&out, isPublic)
+        } else {
+            const isOver = codeAt(self.data, self.at) == 62
+            out.isQuirky = out.isQuirky || !isOver
+        }
+        // The page may end here, but not after something wrong.
+        self.skipSpaces()
+        out.isQuirky = out.isQuirky || self.at >= self.data.Len()
+        const end = self.data.Find(62, self.at) else {
+            self.at = self.data.Len()
+            return out
+        }
+        self.at = end + 1
+        out
+    }
+
+    fn endsDoctypeName(self) bool {
+        const code = self.data.At(self.at)
+        isSpace(code) || code == 62
+    }
+
+    fn doctypeIds(&self, &out token, isPublic bool) void {
+        const first = self.quoted(&out) else {
+            out.isQuirky = true
+            return
+        }
+        if !isPublic {
+            out.system = .Some(first)
+            return
+        }
+        out.public = .Some(first)
+        self.skipSpaces()
+        if codeAt(self.data, self.at) == 62 return
+        const second = self.quoted(&out) else {
+            out.isQuirky = true
+            return
+        }
+        out.system = .Some(second)
+    }
+
+    // Reads a name between quotes, which may lack its end.
+    fn quoted(&self, &out token) Option<String> {
+        const sign = codeAt(self.data, self.at)
+        if sign != 34 && sign != 39 return .None
+        const start = self.at + 1
+        self.at = start
+        while self.at < self.data.Len() {
+            const code = self.data.At(self.at)
+            if code == sign || code == 62 {
+                break
+            }
+            self.at += 1
+        }
+        const words = wordsOf(safeWords(self.data, start, self.at))
+        if codeAt(self.data, self.at) == sign {
+            self.at += 1
+        } else {
+            out.isQuirky = true
+        }
+        .Some(words)
+    }
+}
+
+fn nextDash(data octets.Octets, start usize) usize {
+    const out = data.Find(45, start) else {
+        return data.Len()
+    }
+    out
+}
+
+fn isTargetSign(code u64) bool {
+    isLetter(code) || isDigit(code) || code == 45 || code == 95
+}
+
+// Takes the signs off the end that would start the end of a comment.
+fn withoutCommentEnd(data octets.Octets, start usize) usize {
+    const end = data.Len()
+    if end >= start + 3 && data.Holds(octets.FromText("--!"), end - 3) {
+        return end - 3
+    }
+    if end >= start + 2 && data.Holds(octets.FromText("--"), end - 2) {
+        return end - 2
+    }
+    if end > start && data.At(end - 1) == 45 return end - 1
+    end
+}
+
+// Returns a part of a page with U+FFFD in place of zeros.
+fn safeWords(data octets.Octets, start usize, end usize) octets.Octets {
+    var out = octets.New()
+    var from = start
+    var at = start
+    while at < end {
+        if data.At(at) == 0 {
+            out.AddPart(data, from, at)
+            out.PushCode(65533)
+            from = at + 1
+        }
+        at += 1
+    }
+    out.AddPart(data, from, end)
+    out
+}
+
+fn newScanner(value String) scanner {
+    scanner {
+        data = withPlainLines(octets.FromText(value))
+        at = 0
+        reading = .tags
+        last = ""
+        hasData = false
+    }
+}
+
+// Puts one sign at the end of each line, however it was written.
+fn withPlainLines(data octets.Octets) octets.Octets {
+    if data.Find(13, 0).IsNone() return data.Copy()
+    var out = octets.New()
+    var at usize = 0
+    while at < data.Len() {
+        const code = data.At(at)
+        const isPair = code == 13 && codeAt(data, at + 1) == 10
+        if !isPair {
+            out.Push(10 if code == 13 else code)
+        }
+        at += 1
+    }
+    out
+}

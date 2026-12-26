@@ -1,0 +1,239 @@
+package html
+
+import octets
+import std.text
+import vec
+
+// Tells what is left of a page from someone that is not trusted.
+struct Rules {
+    // Holds the elements that stay.
+    elements vec.Map<bool>
+    // Holds the attributes that stay, as `a href`, or `* lang` for all.
+    attributes vec.Map<bool>
+    // Holds the schemes that addresses may have, such as `https`.
+    schemes vec.Map<bool>
+    // Holds the value of `rel` that every link gets. It is empty for none.
+    LinkRel String
+    // Tells whether addresses without a scheme stay.
+    KeepsRelative bool
+
+    // Lets an element stay. Those that hold programs, styles, frames, words
+    // that are no HTML, SVG and MathML never do.
+    fn Allow(&self, name String) void {
+        self.elements.Set(lowered(name), true)
+    }
+
+    // Takes an element out of those that stay.
+    fn Forbid(&self, name String) void {
+        self.elements.Remove(lowered(name))
+    }
+
+    // Lets an attribute of an element stay, or of all elements for `*`. Those
+    // that hold programs or styles never do.
+    fn AllowAttribute(&self, element String, name String) void {
+        self.attributes.Set(lowered(element + " " + name), true)
+    }
+
+    // Lets addresses with a scheme such as `https` stay.
+    fn AllowScheme(&self, name String) void {
+        self.schemes.Set(lowered(name), true)
+    }
+
+    fn keepsElement(self, name String) bool {
+        self.elements.Has(name) && !isNeverKept(name)
+    }
+
+    fn keepsAttribute(self, element String, name String) bool {
+        if isDangerous(name) return false
+        self.attributes.Has(element + " " + name) ||
+            self.attributes.Has("* " + name)
+    }
+
+    fn keepsAddress(self, value String) bool {
+        match schemeOf(octets.FromText(value)) {
+            none: self.KeepsRelative
+            broken: false
+            named(name): self.schemes.Has(name)
+        }
+    }
+}
+
+// Returns rules that leave nothing but words.
+fn WordsOnly() Rules {
+    Rules {
+        elements = vec.NewMap<bool>()
+        attributes = vec.NewMap<bool>()
+        schemes = vec.NewMap<bool>()
+        LinkRel = "noopener noreferrer nofollow"
+        KeepsRelative = true
+    }
+}
+
+// Returns rules for what people write, such as comments: paragraphs, lists,
+// tables, links, pictures and the like.
+fn Writing() Rules {
+    var out = WordsOnly()
+    const names = [
+        "a", "abbr", "b", "bdi", "bdo", "blockquote", "br", "caption",
+        "cite", "code", "col", "colgroup", "dd", "del", "details", "dfn",
+        "div", "dl", "dt", "em", "figcaption", "figure", "h1", "h2", "h3",
+        "h4", "h5", "h6", "hr", "i", "img", "ins", "kbd", "li", "mark",
+        "ol", "p", "pre", "q", "rp", "rt", "ruby", "s", "samp", "small",
+        "span", "strike", "strong", "sub", "summary", "sup", "table",
+        "tbody", "td", "tfoot", "th", "thead", "time", "tr", "tt", "u",
+        "ul", "var", "wbr"
+    ]
+    for name in names {
+        out.Allow(name)
+    }
+    const attributes = [
+        "* dir", "* lang", "* title", "a href", "blockquote cite",
+        "col span", "colgroup span", "del cite", "del datetime",
+        "details open", "img alt", "img height", "img src", "img width",
+        "ins cite", "ins datetime", "li value", "ol reversed", "ol start",
+        "ol type", "q cite", "td align", "td colspan", "td rowspan",
+        "th align", "th colspan", "th rowspan", "th scope", "time datetime"
+    ]
+    for name in attributes {
+        out.attributes.Set(text.Copy(name), true)
+    }
+    for name in ["http", "https", "mailto"] {
+        out.AllowScheme(name)
+    }
+    out
+}
+
+// Makes a part of a page safe to show, whoever wrote it.
+fn Clean(value String, rules Rules) String {
+    var page = ParsePart(value)
+    page.Clean(1, rules)
+    page.Html()
+}
+
+methods Document {
+    // Takes out of a node all that the rules do not let stay. Of the elements
+    // that do not stay, those with words for people leave them in place.
+    fn Clean(&self, node u64, rules Rules) void {
+        var next = self.links.Follow(node, node)
+        while next != 0 {
+            const now = next
+            if self.staysWhole(now, rules) {
+                next = self.links.Follow(now, node)
+                continue
+            }
+            if self.isWrapper(now) {
+                // What is within it comes right after it.
+                next = self.links.Follow(now, node)
+                self.Unwrap(now)
+                continue
+            }
+            next = self.links.Leap(now, node)
+            self.links.Unlink(now)
+        }
+    }
+
+    fn staysWhole(&self, node u64, rules Rules) bool {
+        const kind = self.Kind(node)
+        if kind == .Text return true
+        if kind != .Element || self.Space(node) != .Html return false
+        const name = self.Name(node)
+        if !rules.keepsElement(name) return false
+        self.cleanAttributes(node, name, rules)
+        true
+    }
+
+    fn isWrapper(self, node u64) bool {
+        if self.Kind(node) != .Element || self.Space(node) != .Html {
+            return false
+        }
+        !isNeverKept(self.Name(node))
+    }
+
+    fn cleanAttributes(&self, node u64, element String, rules Rules) void {
+        var gone = vec.New<String>()
+        self.EachAttribute(
+            node,
+            fn(name String, value String) void capture(
+                &gone,
+                element,
+                rules
+            ) {
+                const isKept = rules.keepsAttribute(element, name) &&
+                    (!isAddress(name) || rules.keepsAddress(value))
+                if !isKept {
+                    gone.Push(text.Copy(name))
+                }
+            }
+        )
+        var at usize = 0
+        while at < gone.Len() {
+            const name = gone.At(at, text.Copy) else {
+                break
+            }
+            self.RemoveAttribute(node, name)
+            at += 1
+        }
+        const isLink = element == "a" || element == "area"
+        if isLink && self.Has(node, "href") && rules.LinkRel != "" {
+            self.SetAttribute(node, "rel", rules.LinkRel)
+        }
+    }
+}
+
+// Tells whether an element goes away with all within it.
+fn isNeverKept(name String) bool {
+    isOneOf(name, [
+            "applet", "base", "embed", "frame", "frameset", "head", "iframe",
+            "link", "math", "meta", "noembed", "noframes", "noscript",
+            "object", "param", "plaintext", "script", "style", "svg",
+            "template", "textarea", "title", "xmp"
+        ])
+}
+
+// Tells whether an attribute holds a program, a style or a whole page.
+fn isDangerous(name String) bool {
+    const names = ["ping", "srcdoc", "srcset", "style"]
+    text.StartsWith(name, "on") || isOneOf(name, names)
+}
+
+fn isAddress(name String) bool {
+    isOneOf(name, [
+            "action", "archive", "background", "cite", "classid", "codebase",
+            "data", "formaction", "href", "icon", "longdesc", "manifest",
+            "poster", "profile", "src", "usemap", "xlink:href"
+        ])
+}
+
+// Tells which scheme an address has.
+enum scheme {
+    none
+    broken
+    named(String)
+}
+
+// Finds the scheme as browsers do: they skip spaces and signs that cannot be
+// seen, even within it.
+fn schemeOf(data octets.Octets) scheme {
+    var name = octets.New()
+    var isBroken = false
+    var at usize = 0
+    while at < data.Len() {
+        const code = data.At(at)
+        at += 1
+        if code <= 32 {
+            continue
+        }
+        if code == 47 || code == 63 || code == 35 return .none
+        if code == 58 {
+            if isBroken || name.IsEmpty() return .broken
+            return .named(wordsOf(name))
+        }
+        const isFirst = name.IsEmpty()
+        const isSign = isDigit(code) || code == 43 || code == 45 || code == 46
+        if !isLetter(code) && (isFirst || !isSign) {
+            isBroken = true
+        }
+        name.Push(lowerCode(code))
+    }
+    .none
+}

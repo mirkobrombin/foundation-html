@@ -1,0 +1,94 @@
+package html
+
+import octets
+
+fn wordsOf(data octets.Octets) String {
+    const out = data.Text() else {
+        panic("text is broken")
+    }
+    out
+}
+
+fn wordsIn(data octets.Octets, start usize, end usize) String {
+    wordsOf(data.Part(start, end))
+}
+
+@total
+fn isSpace(code u64) bool {
+    code == 32 || code == 10 || code == 9 || code == 12 || code == 13
+}
+
+@total
+fn isLetter(code u64) bool {
+    (code >= 65 && code <= 90) || (code >= 97 && code <= 122)
+}
+
+@total
+fn isDigit(code u64) bool {
+    code >= 48 && code <= 57
+}
+
+@total
+fn lowerCode(code u64) u64 {
+    if code >= 65 && code <= 90 return code + 32
+    code
+}
+
+// Returns a text with small letters in place of the large ones of ASCII.
+fn lowered(value String) String {
+    const data = octets.FromText(value)
+    wordsOf(loweredPart(data, 0, data.Len()))
+}
+
+fn loweredPart(
+    data octets.Octets,
+    start usize,
+    end usize
+) octets.Octets {
+    var out = data.Part(start, end)
+    var at usize = 0
+    while at < out.Len() {
+        out.Set(at, lowerCode(out.At(at)))
+        at += 1
+    }
+    out
+}
+
+// Tells whether a word of small letters is at a place, in any case.
+fn holdsAt(data octets.Octets, at usize, word String) bool {
+    const wanted = octets.FromText(word)
+    if at + wanted.Len() > data.Len() return false
+    var index usize = 0
+    while index < wanted.Len() {
+        if lowerCode(data.At(at + index)) != wanted.At(index) return false
+        index += 1
+    }
+    true
+}
+
+fn codeAt(data octets.Octets, at usize) u64 {
+    if at >= data.Len() return 0
+    data.At(at)
+}
+
+// Tells whether a word is among those with spaces between them.
+fn holdsWord(data octets.Octets, word octets.Octets) bool {
+    if word.IsEmpty() return false
+    var at usize = 0
+    while at < data.Len() {
+        var end = at
+        while end < data.Len() && !isSpace(data.At(end)) {
+            end += 1
+        }
+        if end - at == word.Len() && data.Holds(word, at) return true
+        at = end + 1
+    }
+    false
+}
+
+fn isOneOf(name String, names [String]) bool {
+    for one in names {
+        if one == name return true
+    }
+    false
+}

@@ -1,0 +1,137 @@
+package html
+
+methods builder {
+    // Tells whether an element of another language ends it, for it holds
+    // words or HTML.
+    fn isBorder(self, node u64) bool {
+        const row = usize.From(node)
+        const space = self.page.nodes.At(row, 1)
+        if space == 0 return false
+        const number = self.page.nodes.At(row, 2)
+        const traits = self.page.traits.At(usize.From(number))
+        if space == 1 return (traits & 65536) != 0
+        (traits & 32768) != 0
+    }
+
+    // Tells whether an element of MathML holds words.
+    fn isMathWords(self, node u64) bool {
+        if self.page.Space(node) != .Math return false
+        const name = self.page.Name(node)
+        isOneOf(name, ["mi", "mo", "mn", "ms", "mtext"])
+    }
+
+    // Tells whether an element of another language holds HTML.
+    fn isHtmlWithin(self, node u64) bool {
+        const name = self.page.Name(node)
+        if self.page.Space(node) == .Svg {
+            return isOneOf(name, ["foreignObject", "desc", "title"])
+        }
+        if self.page.Space(node) == .Html || name != "annotation-xml" {
+            return false
+        }
+        const encoding = self.page.Attribute(node, "encoding") else {
+            return false
+        }
+        const low = lowered(encoding)
+        low == "text/html" || low == "application/xhtml+xml"
+    }
+
+    // Tells whether a piece belongs to SVG or MathML.
+    fn isForeign(self, one token) bool {
+        const node = self.adjusted()
+        if node == 0 || self.page.Space(node) == .Html return false
+        const isStart = one.sort == .start
+        const isWords = one.sort == .words
+        if one.sort == .over return false
+        if self.isMathWords(node) {
+            const isSign = isOneOf(one.name, ["mglyph", "malignmark"])
+            if isWords || (isStart && !isSign) return false
+        }
+        const isNote = self.page.Space(node) == .Math &&
+            self.page.isNamed(node, "annotation-xml")
+        if isNote && isStart && one.name == "svg" return false
+        !(self.isHtmlWithin(node) && (isStart || isWords))
+    }
+
+    fn foreign(&self, one token) bool {
+        match one.sort {
+            words: {
+                if !isAllSpace(withoutZeros(one.data)) {
+                    self.allowsFrames = false
+                }
+                const size = one.data.Len()
+                self.addWords(safeWords(one.data, 0, size))
+                false
+            }
+            start: self.foreignStart(one)
+            end: self.foreignEnd(one)
+            comment: self.mark(one)
+            instruction: self.mark(one)
+            _: false
+        }
+    }
+
+    fn mark(&self, one token) bool {
+        self.addMark(one, 0)
+        false
+    }
+
+    fn foreignStart(&self, one token) bool {
+        const isFont = one.name == "font" && (!one.value("color").IsNone() ||
+            !one.value("face").IsNone() || !one.value("size").IsNone())
+        if isFont || endsForeign(one.name) {
+            self.leaveForeign()
+            return self.stepIn(copyMode(self.mode), one)
+        }
+        const space = self.page.Space(self.adjusted())
+        const node = self.element(one, space)
+        self.openNode(node)
+        if one.isClosed {
+            self.pop()
+        }
+        false
+    }
+
+    // Closes the elements of another language.
+    fn leaveForeign(&self) void {
+        while self.open.Len() > 1 {
+            const node = self.top()
+            const isHtml = self.page.Space(node) == .Html
+            if isHtml || self.isMathWords(node) || self.isHtmlWithin(node) {
+                return
+            }
+            self.pop()
+        }
+    }
+
+    fn foreignEnd(&self, one token) bool {
+        if one.name == "br" || one.name == "p" {
+            self.leaveForeign()
+            return self.stepIn(copyMode(self.mode), one)
+        }
+        var at = self.open.Len() - 1
+        while at > 0 {
+            const node = self.open.At(at)
+            if self.page.Space(node) == .Html {
+                return self.stepIn(copyMode(self.mode), one)
+            }
+            if lowered(self.page.Name(node)) == one.name {
+                self.popToNode(node)
+                return false
+            }
+            at -= 1
+        }
+        false
+    }
+}
+
+// Tells whether a tag of HTML ends a picture or a formula.
+fn endsForeign(name String) bool {
+    isOneOf(name, [
+            "b", "big", "blockquote", "body", "br", "center", "code", "dd",
+            "div", "dl", "dt", "em", "embed", "h1", "h2", "h3", "h4", "h5",
+            "h6", "head", "hr", "i", "img", "li", "listing", "menu", "meta",
+            "nobr", "ol", "p", "pre", "ruby", "s", "small", "span", "strong",
+            "strike", "sub", "sup", "table", "tt", "u", "ul", "var"
+        ])
+}

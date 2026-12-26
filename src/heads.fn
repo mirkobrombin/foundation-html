@@ -1,0 +1,344 @@
+package html
+
+import octets
+import std.text
+
+methods builder {
+    fn initial(&self, one token) bool {
+        match one.sort {
+            words: {
+                if isAllSpace(one.data) return false
+            }
+            comment: {
+                return self.markIn(one, 1)
+            }
+            instruction: {
+                return self.markIn(one, 1)
+            }
+            doctype: {
+                self.addDoctype(one)
+                self.mode = .beforeHtml
+                return false
+            }
+            _: {}
+        }
+        self.page.isQuirky = true
+        self.mode = .beforeHtml
+        true
+    }
+
+    fn markIn(&self, one token, parent u64) bool {
+        self.addMark(one, parent)
+        false
+    }
+
+    fn addDoctype(&self, one token) void {
+        const node = self.page.make(.Doctype, one.name, octets.New())
+        const public = idOf(one.public)
+        const system = idOf(one.system)
+        if one.public.IsSome() {
+            self.page.addAttribute(node, "public", public, 0)
+        }
+        if one.system.IsSome() {
+            self.page.addAttribute(node, "system", system, 0)
+        }
+        self.page.links.Append(1, node)
+        const isOther = one.isQuirky || one.name != "html"
+        self.page.isQuirky = isOther ||
+            isQuirkyDoctype(lowered(public), lowered(system))
+    }
+
+    fn beforeHtml(&self, one token) bool {
+        match one.sort {
+            words: {
+                if isAllSpace(one.data) return false
+            }
+            comment: {
+                return self.markIn(one, 1)
+            }
+            instruction: {
+                return self.markIn(one, 1)
+            }
+            doctype: {
+                return false
+            }
+            start: {
+                if one.name == "html" {
+                    self.addRoot(one)
+                    self.mode = .beforeHead
+                    return false
+                }
+            }
+            end: {
+                if !isEarlyEnd(one.name) return false
+            }
+            over: {}
+        }
+        self.addRoot(newToken(.start, "html", octets.New()))
+        self.mode = .beforeHead
+        true
+    }
+
+    fn addRoot(&self, one token) void {
+        const node = self.element(one, .Html)
+        self.page.links.Append(1, node)
+        self.open.Push(node)
+    }
+
+    fn beforeHead(&self, one token) bool {
+        match one.sort {
+            words: {
+                if isAllSpace(one.data) return false
+            }
+            comment: {
+                return self.mark(one)
+            }
+            instruction: {
+                return self.mark(one)
+            }
+            doctype: {
+                return false
+            }
+            start: {
+                if one.name == "html" return self.inBody(one)
+                if one.name == "head" {
+                    self.head = self.add(one)
+                    self.mode = .inHead
+                    return false
+                }
+            }
+            end: {
+                if !isEarlyEnd(one.name) return false
+            }
+            over: {}
+        }
+        self.head = self.addMissing("head")
+        self.mode = .inHead
+        true
+    }
+
+    fn inHead(&self, one token) bool {
+        match one.sort {
+            words: {
+                if isAllSpace(one.data) {
+                    self.addWords(one.data)
+                    return false
+                }
+            }
+            comment: {
+                return self.mark(one)
+            }
+            instruction: {
+                return self.mark(one)
+            }
+            doctype: {
+                return false
+            }
+            start: {
+                if one.name == "html" return self.inBody(one)
+                if one.name == "head" return false
+                if self.headStart(one) return false
+            }
+            end: {
+                if one.name == "template" {
+                    self.closeTemplate()
+                    return false
+                }
+                if one.name == "head" {
+                    self.pop()
+                    self.mode = .afterHead
+                    return false
+                }
+                if !isLateEnd(one.name) return false
+            }
+            over: {}
+        }
+        self.pop()
+        self.mode = .afterHead
+        true
+    }
+
+    // Opens the elements of a head. It returns false for all others.
+    fn headStart(&self, one token) bool {
+        const empty = ["base", "basefont", "bgsound", "link", "meta"]
+        if isOneOf(one.name, empty) {
+            self.addEmpty(one)
+            return true
+        }
+        if one.name == "title" {
+            self.addRaw(one, .letters)
+            return true
+        }
+        const isStyle = one.name == "noframes" || one.name == "style"
+        const isNoscript = one.name == "noscript"
+        if isStyle || (isNoscript && self.isScripted) {
+            self.addRaw(one, .raw)
+            return true
+        }
+        if isNoscript {
+            self.add(one)
+            self.mode = .inNoscript
+            return true
+        }
+        if one.name == "script" {
+            self.addRaw(one, .script)
+            return true
+        }
+        if one.name != "template" return false
+        self.openTemplate(one)
+        true
+    }
+
+    fn openTemplate(&self, one token) void {
+        self.active.Push(0)
+        self.allowsFrames = false
+        const node = self.element(one, .Html)
+        self.page.addContents(node)
+        self.openNode(node)
+        self.pushTemplate(.inTemplate)
+    }
+
+    fn closeTemplate(&self) void {
+        if !self.hasTemplate() return
+        while self.page.hasTrait(self.top(), 16) {
+            self.pop()
+        }
+        self.popTo("template")
+        self.clearActive()
+        self.popTemplate()
+        self.resetMode()
+    }
+
+    fn inNoscript(&self, one token) bool {
+        match one.sort {
+            doctype: {
+                return false
+            }
+            words: {
+                if isAllSpace(one.data) return self.inHead(one)
+            }
+            comment: {
+                return self.mark(one)
+            }
+            instruction: {
+                return self.mark(one)
+            }
+            start: {
+                if one.name == "html" return self.inBody(one)
+                const inner = [
+                    "basefont", "bgsound", "link", "meta", "noframes",
+                    "style"
+                ]
+                if isOneOf(one.name, inner) return self.inHead(one)
+                if one.name == "head" || one.name == "noscript" {
+                    return false
+                }
+            }
+            end: {
+                if one.name == "noscript" {
+                    self.pop()
+                    self.mode = .inHead
+                    return false
+                }
+                if one.name != "br" return false
+            }
+            over: {}
+        }
+        self.pop()
+        self.mode = .inHead
+        true
+    }
+
+    fn afterHead(&self, one token) bool {
+        match one.sort {
+            words: {
+                if isAllSpace(one.data) {
+                    self.addWords(one.data)
+                    return false
+                }
+            }
+            comment: {
+                return self.mark(one)
+            }
+            instruction: {
+                return self.mark(one)
+            }
+            doctype: {
+                return false
+            }
+            start: {
+                if one.name == "html" return self.inBody(one)
+                if self.startAfterHead(one) return false
+            }
+            end: {
+                if one.name == "template" return self.inHead(one)
+                if !isLateEnd(one.name) return false
+            }
+            over: {}
+        }
+        self.addMissing("body")
+        self.allowsFrames = true
+        self.mode = .inBody
+        true
+    }
+
+    fn startAfterHead(&self, one token) bool {
+        if one.name == "body" {
+            self.add(one)
+            self.allowsFrames = false
+            self.mode = .inBody
+            return true
+        }
+        if one.name == "frameset" {
+            self.add(one)
+            self.mode = .inFrameset
+            return true
+        }
+        if one.name == "head" return true
+        const late = [
+            "base", "basefont", "bgsound", "link", "meta", "noframes",
+            "script", "style", "template", "title"
+        ]
+        if !isOneOf(one.name, late) return false
+        const head = self.head
+        self.open.Push(head)
+        self.headStart(one)
+        removeNode(&self.open, head)
+        true
+    }
+
+    // Handles the words of a `<title>`, a `<script>` and the like.
+    fn inWords(&self, one token) bool {
+        if one.sort == .words {
+            self.addWords(one.data)
+            return false
+        }
+        self.pop()
+        self.mode = copyMode(self.origin)
+        one.sort == .over
+    }
+}
+
+fn idOf(id Option<String>) String {
+    match id {
+        Some(value): text.Copy(value)
+        None: ""
+    }
+}
+
+fn isAllSpace(data octets.Octets) bool {
+    var at usize = 0
+    while at < data.Len() {
+        if !isSpace(data.At(at)) return false
+        at += 1
+    }
+    true
+}
+
+fn isEarlyEnd(name String) bool {
+    name == "head" || isLateEnd(name)
+}
+
+fn isLateEnd(name String) bool {
+    name == "body" || name == "html" || name == "br"
+}

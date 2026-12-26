@@ -1,0 +1,182 @@
+package html
+
+import octets
+import std.text
+import vec
+
+fn indent(depth i32) String {
+    var out = "| "
+    var left = depth
+    while left > 0 {
+        out += "  "
+        left -= 1
+    }
+    out
+}
+
+fn shownName(page Document, node u64) String {
+    const name = page.Name(node)
+    match page.Space(node) {
+        Html: name
+        Svg: "svg " + name
+        Math: "math " + name
+    }
+}
+
+fn shownDoctype(page Document, node u64) String {
+    const out = "<!DOCTYPE " + page.Name(node)
+    const hasIds = page.Has(node, "public") || page.Has(node, "system")
+    if !hasIds return out + ">"
+    const public = idOf(page.Attribute(node, "public"))
+    const system = idOf(page.Attribute(node, "system"))
+    out + " \"" + public + "\" \"" + system + "\">"
+}
+
+fn withSpace(name String) String {
+    const data = octets.FromText(name)
+    const at = data.Find(58, 0) else {
+        return name + ""
+    }
+    wordsIn(data, 0, at) + " " + wordsIn(data, at + 1, data.Len())
+}
+
+// Returns the attributes of a node in the order of their names.
+fn shownAttributes(page Document, node u64, start String) String {
+    var lines = vec.New<octets.Octets>()
+    var at = page.nodes.At(usize.From(node), 3)
+    while at != 0 {
+        const row = usize.From(at)
+        var name = page.nameAt(page.attributes.At(row, 0))
+        if page.attributes.At(row, 2) != 0 {
+            name = withSpace(name)
+        }
+        const value = page.valueAt(at)
+        lines.Push(octets.FromText(start + name + "=\"" + value + "\"\n"))
+        at = page.attributes.At(row, 1)
+    }
+    lines.Sort(fn(left octets.Octets, right octets.Octets) i32 {
+        left.Compare(right)
+    })
+    var out = octets.New()
+    lines.Each(fn(at usize, one octets.Octets) void capture(&out) {
+        out.Add(one)
+    })
+    wordsOf(out)
+}
+
+fn shown(page Document, node u64, depth i32) String {
+    const start = indent(depth)
+    match page.Kind(node) {
+        Doctype: start + shownDoctype(page, node) + "\n"
+        Text: start + "\"" + page.Data(node) + "\"\n"
+        Comment: start + "<!-- " + page.Data(node) + " -->\n"
+        Instruction: {
+            start + "<?" + page.Name(node) + " " + page.Data(node) + "?>\n"
+        }
+        Element: {
+            const inner = indent(depth + 1)
+            var out = start + "<" + shownName(page, node) + ">\n" +
+                shownAttributes(page, node, inner)
+            match page.Contents(node) {
+                Some(it): {
+                    out += inner + "content\n" + shownAll(page, it, depth + 2)
+                }
+                None: {}
+            }
+            out + shownAll(page, node, depth + 1)
+        }
+        _: ""
+    }
+}
+
+fn shownAll(page Document, node u64, depth i32) String {
+    var out = ""
+    var next = page.links.First(node)
+    while next != 0 {
+        out += shown(page, next, depth)
+        next = page.links.Next(next)
+    }
+    out
+}
+
+fn readTree(source String, context String, isScripted bool) String {
+    if context == "" {
+        var from = newBuilder(source, isScripted)
+        from.run()
+        return shownAll(from.page, 1, 0)
+    }
+    const isSvg = text.StartsWith(context, "svg ")
+    const isMath = text.StartsWith(context, "math ")
+    const data = octets.FromText(context)
+    if isSvg {
+        const name = wordsIn(data, 4, data.Len())
+        return shownAll(parsedWithin(source, name, .Svg, isScripted), 1, 0)
+    }
+    if isMath {
+        const name = wordsIn(data, 5, data.Len())
+        return shownAll(parsedWithin(source, name, .Math, isScripted), 1, 0)
+    }
+    shownAll(parsedWithin(source, context, .Html, isScripted), 1, 0)
+}
+
+fn sectionOf(data octets.Octets, start usize, end usize, name String) usize {
+    const found = data.FindPart(octets.FromText("\n" + name), start) else {
+        return end
+    }
+    if found > end {
+        return end
+    }
+    found
+}
+
+fn checkTree(data octets.Octets) i32 {
+    const start usize = 0
+    const end = data.Len()
+    const document = sectionOf(data, start, end, "#document\n")
+    const context = sectionOf(data, start, document, "#document-fragment\n")
+    const isOn = sectionOf(data, start, context, "#script-on") != context
+    const isOff = sectionOf(data, start, context, "#script-off") != context
+    var last = context
+    if isOn {
+        last = sectionOf(data, start, context, "#script-on")
+    }
+    if isOff {
+        last = sectionOf(data, start, context, "#script-off")
+    }
+    var source = ""
+    if last > start + 6 {
+        source = wordsIn(data, start + 6, last)
+    }
+    var name = ""
+    if context != document {
+        name = wordsIn(data, context + 20, document)
+    }
+    const wanted = wordsIn(data, document + 11, end)
+    const got = readTree(source, name, isOn)
+    if got == wanted return 0
+    print(
+        "--- " + name + "\n" + source + "\n--- wanted\n" + wanted +
+        "--- got\n" + got
+    )
+    1
+}
+
+test "all trees of web-platform-tests" {
+    const data = readData("trees.txt")
+    const head = octets.FromText("\n#data\n")
+    var faults = 0
+    var at usize = 0
+    while at < data.Len() {
+        var next = data.Len()
+        match data.FindPart(head, at) {
+            Some(found): {
+                next = found + 1
+            }
+            None: {}
+        }
+        // An empty line ends each example.
+        faults += checkTree(data.Part(at, next - 1))
+        at = next
+    }
+    expect(faults == 0)
+}

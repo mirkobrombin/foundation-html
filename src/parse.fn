@@ -1,0 +1,73 @@
+package html
+
+// Reads a page as browsers do. This never fails: whatever a page has, there
+// is a rule for it. Programs do not run, so what `<noscript>` holds is read.
+fn Parse(value String) Document {
+    var from = newBuilder(value, false)
+    from.run()
+    replace from.page with newDocument()
+}
+
+// Reads a part of a page as it would be within an element, such as `div`. The
+// nodes are right within the root of the document.
+fn ParseWithin(value String, name String) Document {
+    parsedWithin(value, name, .Html, false)
+}
+
+// Reads a part of a page, such as the words of a comment.
+fn ParsePart(value String) Document {
+    ParseWithin(value, "body")
+}
+
+fn parsedWithin(
+    value String,
+    name String,
+    space Space,
+    isScripted bool
+) Document {
+    var from = newBuilder(value, isScripted)
+    from.startWithin(name, space)
+    from.run()
+    const root = from.open.At(0)
+    from.page.links.Unlink(root)
+    from.page.links.MoveAll(root, 1)
+    replace from.page with newDocument()
+}
+
+methods builder {
+    // Gets ready to read a part of a page.
+    fn startWithin(&self, name String, space Space) void {
+        self.context = self.page.newElement(name, space)
+        const root = self.page.newElement("html", .Html)
+        self.page.links.Append(1, root)
+        self.open.Push(root)
+        if space == .Html {
+            self.readAs(name)
+            if name == "template" {
+                self.pushTemplate(.inTemplate)
+            }
+            if name == "form" {
+                self.form = self.context
+            }
+        }
+        self.resetMode()
+    }
+
+    // The end of the element itself is not in the part, so none counts.
+    fn readAs(&self, name String) void {
+        if name == "title" || name == "textarea" {
+            self.from.reading = .letters
+        }
+        const isHidden = name == "noscript" && self.isScripted
+        const raw = ["style", "xmp", "iframe", "noembed", "noframes"]
+        if isOneOf(name, raw) || isHidden {
+            self.from.reading = .raw
+        }
+        if name == "script" {
+            self.from.reading = .script
+        }
+        if name == "plaintext" {
+            self.from.reading = .plain
+        }
+    }
+}

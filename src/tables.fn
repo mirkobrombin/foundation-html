@@ -1,0 +1,472 @@
+package html
+
+import octets
+import std.text
+
+methods builder {
+    fn inTable(&self, one token) bool {
+        const parts = ["table", "tbody", "template", "tfoot", "thead", "tr"]
+        match one.sort {
+            words: {
+                if self.isTop(parts) {
+                    self.tableText.Clear()
+                    self.origin = copyMode(self.mode)
+                    self.mode = .tableWords
+                    return true
+                }
+            }
+            comment: {
+                return self.mark(one)
+            }
+            instruction: {
+                return self.mark(one)
+            }
+            doctype: {
+                return false
+            }
+            start: {
+                if self.startInTable(one) return false
+                if startsRow(one.name) || one.name == "col" {
+                    return self.addRowAround(one)
+                }
+                if one.name == "table" {
+                    if !self.hasNamed("table", 3) return false
+                    self.popTo("table")
+                    self.resetMode()
+                    return true
+                }
+            }
+            end: {
+                if one.name == "table" {
+                    if self.hasNamed("table", 3) {
+                        self.popTo("table")
+                        self.resetMode()
+                    }
+                    return false
+                }
+                if one.name == "template" return self.inHead(one)
+                if isTableEnd(one.name) return false
+            }
+            over: {
+                return self.inBody(one)
+            }
+        }
+        self.beside(one)
+    }
+
+    // Handles what does not belong in a table: it goes before it.
+    fn beside(&self, one token) bool {
+        self.isFostering = true
+        const again = self.inBody(one)
+        self.isFostering = false
+        again
+    }
+
+    fn clearTo(&self, names [String]) void {
+        while !self.isTop(names) && !self.isTop(["template", "html"]) {
+            self.pop()
+        }
+    }
+
+    // Adds the `<tbody>` or `<colgroup>` that a page may leave out.
+    fn addRowAround(&self, one token) bool {
+        self.clearTo(["table"])
+        const isColumn = one.name == "col"
+        self.addMissing("colgroup" if isColumn else "tbody")
+        self.mode = .inColumns if isColumn else .inTableBody
+        true
+    }
+
+    fn startInTable(&self, one token) bool {
+        const name = text.Copy(one.name)
+        const isBody = name == "tbody" || name == "tfoot" || name == "thead"
+        if name == "caption" || name == "colgroup" || isBody {
+            self.clearTo(["table"])
+            self.add(one)
+            self.mode = .inTableBody if isBody else .inColumns
+            if name == "caption" {
+                self.active.Push(0)
+                self.mode = .inCaption
+            }
+            return true
+        }
+        if name == "style" || name == "script" || name == "template" {
+            return self.headStart(one)
+        }
+        if name == "input" && isHidden(one) {
+            self.addEmpty(one)
+            return true
+        }
+        if name != "form" return false
+        const isInner = self.isInTemplate()
+        if self.form != 0 && !isInner return true
+        const node = self.add(one)
+        if !isInner {
+            self.form = node
+        }
+        self.pop()
+        true
+    }
+
+    fn inTableWords(&self, one token) bool {
+        if one.sort == .words {
+            self.tableText.Add(withoutZeros(one.data))
+            return false
+        }
+        const all = replace self.tableText with octets.New()
+        self.mode = copyMode(self.origin)
+        if isAllSpace(all) {
+            if !all.IsEmpty() {
+                self.addWords(all)
+            }
+            return true
+        }
+        self.isFostering = true
+        self.bodyWords(all)
+        self.isFostering = false
+        true
+    }
+
+    fn inCaption(&self, one token) bool {
+        const isStart = one.sort == .start && startsTablePart(one.name)
+        const isEnd = one.sort == .end && one.name == "table"
+        const isOwn = one.sort == .end && one.name == "caption"
+        if isStart || isEnd || isOwn {
+            if !self.hasNamed("caption", 3) return false
+            self.closeImplied("")
+            self.popTo("caption")
+            self.clearActive()
+            self.mode = .inTable
+            return !isOwn
+        }
+        if one.sort == .end && isTableEnd(one.name) return false
+        self.inBody(one)
+    }
+
+    fn inColumns(&self, one token) bool {
+        match one.sort {
+            words: {
+                if isAllSpace(one.data) {
+                    self.addWords(one.data)
+                    return false
+                }
+            }
+            comment: {
+                return self.mark(one)
+            }
+            instruction: {
+                return self.mark(one)
+            }
+            doctype: {
+                return false
+            }
+            start: {
+                if one.name == "html" return self.inBody(one)
+                if one.name == "template" return self.inHead(one)
+                if one.name == "col" {
+                    self.addEmpty(one)
+                    return false
+                }
+            }
+            end: {
+                if one.name == "template" return self.inHead(one)
+                if one.name == "col" return false
+                if one.name == "colgroup" {
+                    if self.isTop(["colgroup"]) {
+                        self.pop()
+                        self.mode = .inTable
+                    }
+                    return false
+                }
+            }
+            over: {
+                return self.inBody(one)
+            }
+        }
+        if !self.isTop(["colgroup"]) return false
+        self.pop()
+        self.mode = .inTable
+        true
+    }
+
+    fn inTableBody(&self, one token) bool {
+        const bodies = ["tbody", "tfoot", "thead"]
+        const isStart = one.sort == .start
+        if isStart && one.name == "tr" {
+            self.clearTo(bodies)
+            self.add(one)
+            self.mode = .inRow
+            return false
+        }
+        if isStart && startsRow(one.name) {
+            self.clearTo(bodies)
+            self.addMissing("tr")
+            self.mode = .inRow
+            return true
+        }
+        const isEnd = one.sort == .end
+        if isEnd && isOneOf(one.name, bodies) {
+            if self.hasNamed(one.name, 3) {
+                self.clearTo(bodies)
+                self.pop()
+                self.mode = .inTable
+            }
+            return false
+        }
+        const isNext = isStart && startsTablePart(one.name)
+        if isNext || (isEnd && one.name == "table") {
+            if !self.hasOneOpen(bodies, 3) return false
+            self.clearTo(bodies)
+            self.pop()
+            self.mode = .inTable
+            return true
+        }
+        if isEnd && isTableEnd(one.name) return false
+        self.inTable(one)
+    }
+
+    fn inRow(&self, one token) bool {
+        const isStart = one.sort == .start
+        if isStart && (one.name == "th" || one.name == "td") {
+            self.clearTo(["tr"])
+            self.add(one)
+            self.mode = .inCell
+            self.active.Push(0)
+            return false
+        }
+        const isEnd = one.sort == .end
+        const isBody = isOneOf(one.name, ["tbody", "tfoot", "thead"])
+        if isEnd && isBody && !self.hasNamed(one.name, 3) return false
+        const isRow = isEnd && one.name == "tr"
+        const isOver = isEnd && (isBody || one.name == "table")
+        if isRow || isOver || (isStart && startsTablePart(one.name)) {
+            if !self.hasNamed("tr", 3) return false
+            self.clearTo(["tr"])
+            self.pop()
+            self.mode = .inTableBody
+            return !isRow
+        }
+        if isEnd && isTableEnd(one.name) return false
+        self.inTable(one)
+    }
+
+    fn inCell(&self, one token) bool {
+        const isCell = one.name == "td" || one.name == "th"
+        const isEnd = one.sort == .end
+        if isEnd && isCell {
+            if self.hasNamed(one.name, 3) {
+                self.closeImplied("")
+                self.popTo(one.name)
+                self.clearActive()
+                self.mode = .inRow
+            }
+            return false
+        }
+        if one.sort == .start && startsTablePart(one.name) {
+            self.closeCell()
+            return true
+        }
+        const outer = ["table", "tbody", "tfoot", "thead", "tr"]
+        if isEnd && isOneOf(one.name, outer) {
+            if !self.hasNamed(one.name, 3) return false
+            self.closeCell()
+            return true
+        }
+        if isEnd && isTableEnd(one.name) return false
+        self.inBody(one)
+    }
+
+    fn closeCell(&self) void {
+        self.closeImplied("")
+        while !self.isTop(["td", "th"]) && self.open.Len() > 1 {
+            self.pop()
+        }
+        self.pop()
+        self.clearActive()
+        self.mode = .inRow
+    }
+
+    fn inTemplate(&self, one token) bool {
+        match one.sort {
+            start: self.startInTemplate(one)
+            end: {
+                if one.name == "template" {
+                    self.closeTemplate()
+                }
+                false
+            }
+            over: {
+                if !self.hasTemplate() return false
+                self.closeTemplate()
+                true
+            }
+            _: self.inBody(one)
+        }
+    }
+
+    fn startInTemplate(&self, one token) bool {
+        const inner = [
+            "base", "basefont", "bgsound", "link", "meta", "noframes",
+            "script", "style", "template", "title"
+        ]
+        if isOneOf(one.name, inner) return self.inHead(one)
+        self.popTemplate()
+        self.pushTemplate(templateMode(one.name))
+        true
+    }
+
+    fn afterBody(&self, one token) bool {
+        match one.sort {
+            words: {
+                if isAllSpace(one.data) return self.inBody(one)
+            }
+            comment: {
+                return self.markIn(one, self.open.At(0))
+            }
+            instruction: {
+                return self.markIn(one, self.open.At(0))
+            }
+            doctype: {
+                return false
+            }
+            start: {
+                if one.name == "html" return self.inBody(one)
+            }
+            end: {
+                if one.name == "html" {
+                    if self.context == 0 {
+                        self.mode = .afterAll
+                    }
+                    return false
+                }
+            }
+            over: {
+                return false
+            }
+        }
+        self.mode = .inBody
+        true
+    }
+
+    fn inFrameset(&self, one token) bool {
+        match one.sort {
+            words: self.addSpaces(one)
+            comment: self.addMark(one, 0)
+            instruction: self.addMark(one, 0)
+            start: {
+                if one.name == "html" return self.inBody(one)
+                if one.name == "frameset" {
+                    self.add(one)
+                }
+                if one.name == "frame" {
+                    self.addEmpty(one)
+                }
+                if one.name == "noframes" return self.inHead(one)
+            }
+            end: {
+                if one.name != "frameset" || self.open.Len() < 2 {
+                    return false
+                }
+                self.pop()
+                if self.context == 0 && !self.isTop(["frameset"]) {
+                    self.mode = .afterFrameset
+                }
+            }
+            _: {}
+        }
+        false
+    }
+
+    fn addSpaces(&self, one token) void {
+        if isAllSpace(one.data) {
+            self.addWords(one.data)
+        }
+    }
+
+    fn afterFrameset(&self, one token) bool {
+        match one.sort {
+            words: self.addSpaces(one)
+            comment: self.addMark(one, 0)
+            instruction: self.addMark(one, 0)
+            start: {
+                if one.name == "html" return self.inBody(one)
+                if one.name == "noframes" return self.inHead(one)
+            }
+            end: {
+                if one.name == "html" {
+                    self.mode = .afterFrames
+                }
+            }
+            _: {}
+        }
+        false
+    }
+
+    fn afterAll(&self, one token) bool {
+        match one.sort {
+            comment: {
+                return self.markIn(one, 1)
+            }
+            instruction: {
+                return self.markIn(one, 1)
+            }
+            doctype: {
+                return false
+            }
+            over: {
+                return false
+            }
+            words: {
+                if isAllSpace(one.data) return self.inBody(one)
+            }
+            start: {
+                if one.name == "html" return self.inBody(one)
+            }
+            end: {}
+        }
+        self.mode = .inBody
+        true
+    }
+
+    fn afterFrames(&self, one token) bool {
+        match one.sort {
+            comment: {
+                return self.markIn(one, 1)
+            }
+            instruction: {
+                return self.markIn(one, 1)
+            }
+            words: {
+                if isAllSpace(one.data) return self.inBody(one)
+            }
+            start: {
+                if one.name == "html" return self.inBody(one)
+                if one.name == "noframes" return self.inHead(one)
+            }
+            _: {}
+        }
+        false
+    }
+}
+
+fn startsRow(name String) bool {
+    name == "td" || name == "th" || name == "tr"
+}
+
+fn startsTablePart(name String) bool {
+    isTablePart(name) || name == "col"
+}
+
+// Tells whether an end does not count within a table.
+fn isTableEnd(name String) bool {
+    startsTablePart(name) || name == "body" || name == "html"
+}
+
+fn templateMode(name String) mode {
+    const parts = ["caption", "colgroup", "tbody", "tfoot", "thead"]
+    if isOneOf(name, parts) return .inTable
+    if name == "col" return .inColumns
+    if name == "tr" return .inTableBody
+    if name == "td" || name == "th" return .inRow
+    .inBody
+}

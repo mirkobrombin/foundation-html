@@ -1,0 +1,256 @@
+package html
+
+import octets
+import std.format
+
+fn faultOf(value String) String {
+    match ParseSelector(value) {
+        Ok(out): "none"
+        Err(fault): fault.Message + ""
+    }
+}
+
+fn first(page Document, value String) u64 {
+    const node = page.SelectFirst(1, selectorOf(value)) else {
+        panic("nothing is there")
+    }
+    node
+}
+
+test "a page is written with all its ends" {
+    const page = Parse(
+        "<!doctype html><title>A &amp; B</title><p title=x>One <b>two<br>" +
+        "<!-- three --><script>a < b</script><svg viewbox='0 0'><path/></svg>"
+    )
+    const wanted = "<!DOCTYPE html><html><head><title>A &amp; B</title>" +
+        "</head><body><p title=\"x\">One <b>two<br><!-- three -->" +
+        "<script>a < b</script><svg viewBox=\"0 0\"><path></path></svg>" +
+        "</b></p></body></html>"
+    expect(page.Html() == wanted)
+    expect(Parse(wanted).Html() == wanted)
+}
+
+test "words from outside stay words" {
+    var page = ParsePart("<p>One</p>")
+    const node = first(page, "p")
+    page.SetText(node, "<b>&amp;</b>")
+    page.SetAttribute(node, "title", "\"><script>")
+    page.Append(node, page.NewComment("--><script>"))
+    const wanted = "<p title=\"&quot;&gt;&lt;script&gt;\">" +
+        "&lt;b&gt;&amp;amp;&lt;/b&gt;<!---- ><script>--></p>"
+    expect(page.Html() == wanted)
+    expect(ParsePart(wanted).Html() == wanted)
+    const script = page.NewElement("script")
+    page.SetText(script, "\"</script>\"")
+    expect(page.HtmlOf(script) == "<script>\"<\\/script>\"</script>")
+    const pre = page.NewElement("pre")
+    page.SetText(pre, "\nOne")
+    expect(ParsePart(page.HtmlOf(pre)).Text(1) == "\nOne")
+}
+
+test "nodes tell what they are" {
+    const page = Parse("<title>One</title><p id=a class='x y'>Two <i>three")
+    const node = first(page, "p.y")
+    expect(page.Name(node) == "p")
+    expect(page.Is(node, "p"))
+    expect(page.Text(node) == "Two three")
+    expect(idOf(page.Attribute(node, "id")) == "a")
+    expect(page.HasWord(node, "class", "y"))
+    expect(!page.HasWord(node, "class", "z"))
+    expect(page.Attribute(node, "title").IsNone())
+    expect(page.Text(first(page, "title")) == "One")
+    expect(page.Matches(node, selectorOf("body > #a:has(i)")))
+    expect(page.SelectFirst(node, selectorOf("p")).IsNone())
+    const part = ParseWithin("<td>One<td>Two", "tr")
+    expect(part.Html() == "<td>One</td><td>Two</td>")
+}
+
+test "a page can be changed" {
+    var page = ParsePart("<ul><li>One<li>Two</ul><p>Three")
+    const list = first(page, "ul")
+    const item = page.NewElement("LI")
+    page.SetText(item, "Zero")
+    page.InsertBefore(item, first(page, "li"))
+    page.Remove(first(page, "li:last-child"))
+    page.InsertAfter(page.NewText("Four"), list)
+    page.Unwrap(first(page, "p"))
+    expect(
+        page.Html() == "<ul><li>Zero</li><li>One</li></ul>FourThree"
+    )
+    page.SetAttribute(item, "a", "1")
+    page.SetAttribute(item, "b", "2")
+    page.SetAttribute(item, "a", "3")
+    page.RemoveAttribute(item, "b")
+    page.SetAttribute(item, "c", "4")
+    expect(page.HtmlOf(item) == "<li a=\"3\" c=\"4\">Zero</li>")
+    page.RemoveAttribute(item, "a")
+    page.RemoveAttribute(item, "c")
+    page.RemoveAttribute(item, "c")
+    expect(page.HtmlOf(item) == "<li>Zero</li>")
+}
+
+test "wrong selectors are refused" {
+    for one in [
+        "", " ", ",", "p,", "p >", "> p", "p..a", "p[", "p[a", "p[a=]",
+        "p[a='b]", "p[a!=b]", ":nope", "p::before", ":not()", ":not(p",
+        ":nth-child()", ":nth-child(2x)", ":nth-child(n2)", "p)", "#", "p%",
+        "1a", ":nth-child(+ 2n)x", "*p", "p*", "a|b"
+    ] {
+        if faultOf(one) == "none" {
+            panic("accepted: " + one)
+        }
+    }
+    expect(faultOf("p\\:x.\\31 0[a=b i], *#a:nth-child( 2N + 1 )") == "none")
+    var deep = "p"
+    var left = 100
+    while left > 0 {
+        deep = ":not(" + deep + ")"
+        left -= 1
+    }
+    expect(faultOf(deep) == "too deep")
+}
+
+fn cleaned(value String) String {
+    Clean(value, Writing())
+}
+
+test "what strangers write becomes safe" {
+    expect(
+        cleaned("<p onclick=a()>Hi <script>b()</script><b>you</b><!--c-->") ==
+        "<p>Hi <b>you</b></p>"
+    )
+    expect(
+        cleaned("<a href=https://a.example/?b=c&d target=_blank>One</a>") ==
+        "<a href=\"https://a.example/?b=c&amp;d\" " +
+        "rel=\"noopener noreferrer nofollow\">One</a>"
+    )
+    for one in [
+        "javascript:a()", " JaVaScRiPt:a()", "java\nscript:a()",
+        "&#1;javascript:a()", "data:text/html,a", "vbscript:a", ":a", "%:a",
+        "java&Tab;script&colon;a()"
+    ] {
+        const got = cleaned("<a href=\"" + one + "\">x</a>")
+        expect(got == "<a>x</a>")
+    }
+    for one in ["/a", "a?b:c", "#a:b", "", "a/b:c", "mailto:a@b.example"] {
+        const got = cleaned("<img src=\"" + one + "\">")
+        expect(got == "<img src=\"" + one + "\">")
+    }
+    expect(cleaned("<font><center>One</center></font>") == "One")
+    expect(cleaned("<svg><p>One<style><b>two") == "<p>One</p>")
+    expect(cleaned("<math><mtext><b>x</b></mtext></math>y") == "y")
+    expect(Clean("<p>One <b>two</b>", WordsOnly()) == "One two")
+    var rules = Writing()
+    rules.KeepsRelative = false
+    rules.LinkRel = ""
+    rules.Allow("script")
+    rules.Allow("section")
+    rules.AllowAttribute("*", "onclick")
+    rules.AllowAttribute("section", "id")
+    rules.AllowScheme("tel")
+    rules.Forbid("b")
+    const source = "<section id=a class=b onclick=c><a href=/a>1</a>" +
+        "<a href=tel:1>2</a><b>3</b><script>4</script></section>"
+    expect(
+        Clean(source, rules) ==
+        "<section id=\"a\"><a>1</a><a href=\"tel:1\">2</a>3</section>"
+    )
+}
+
+// Counts what must not be in a page that was cleaned.
+fn dangers(value String, rules Rules) i32 {
+    const page = Parse(value)
+    var out = 0
+    page.Each(1, fn(node u64, isStart bool) void capture(&out, page, rules) {
+        const kind = page.Kind(node)
+        if !isStart || kind == .Text || kind == .Document return
+        const name = page.Name(node)
+        const isFrame = isOneOf(name, ["html", "head", "body"])
+        if kind != .Element || page.Space(node) != .Html {
+            out += 1
+            return
+        }
+        if !isFrame && !rules.keepsElement(name) {
+            out += 1
+        }
+        page.EachAttribute(
+            node,
+            fn(key String, value String) void capture(&out, name, rules) {
+                const isKept = rules.keepsAttribute(name, key) || key == "rel"
+                if !isKept || (key == "href" && !rules.keepsAddress(value)) {
+                    out += 1
+                }
+            }
+        )
+    })
+    out
+}
+
+test "no page of the examples stays dangerous" {
+    const data = readData("trees.txt")
+    const head = octets.FromText("\n#data\n")
+    const rules = Writing()
+    var out = 0
+    var at usize = 0
+    while at < data.Len() {
+        var next = data.Len()
+        match data.FindPart(head, at) {
+            Some(found): {
+                next = found + 1
+            }
+            None: {}
+        }
+        const got = Clean(wordsIn(data, at + 6, next), rules)
+        if dangers(got, rules) != 0 {
+            print(got)
+            out += 1
+        }
+        at = next
+    }
+    expect(out == 0)
+}
+
+fn many(value String, count i32) String {
+    const part = octets.FromText(value)
+    var out = octets.New()
+    var left = count
+    while left > 0 {
+        out.Add(part)
+        left -= 1
+    }
+    wordsOf(out)
+}
+
+test "pages from an attacker are read in time" {
+    for one in [
+        "<b>", "<div>", "</p>", "<a>", "<table>", "<b><p>", "<p><i a=1>",
+        "<!--", "<svg>", "<template>", "<table>x", "&", "<", "<a b", "</",
+        "<select><option>", "<script><!--", "<b></p>", "<dd>", "<font><td>",
+        "<title>", "<li><ul>", "<math><mi>", "<nobr>"
+    ] {
+        const page = Parse(many(one, 5000))
+        expect(page.Kind(1) == .Document)
+        expect(cleaned(many(one, 500)) != "\n")
+    }
+}
+
+test "copies and attributes have their bounds" {
+    const open = "<i a1 a2 a3><i b1 b2 b3><i c1 c2 c3>"
+    const page = Parse("<p>" + open + many("</p>x<p>", 20000))
+    var count = 0
+    page.Each(1, fn(node u64, isStart bool) void capture(&count) {
+        count += 1
+    })
+    expect(count < 400000)
+    var tag = octets.FromText("<body")
+    var left = 20000
+    while left > 0 {
+        tag.AddText(" a" + format.I32(left))
+        left -= 1
+    }
+    tag.AddText(">")
+    const words = wordsOf(tag)
+    const twice = Parse(words + words + "<p a=1 a=2>")
+    expect(twice.countAttributes(first(twice, "body")) == 20000)
+    expect(idOf(twice.Attribute(first(twice, "p"), "a")) == "1")
+}

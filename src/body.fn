@@ -1,0 +1,474 @@
+package html
+
+import octets
+import std.text
+
+methods builder {
+    fn inBody(&self, one token) bool {
+        match one.sort {
+            words: {
+                self.bodyWords(one.data)
+                false
+            }
+            comment: self.mark(one)
+            instruction: self.mark(one)
+            doctype: false
+            start: self.bodyStart(one)
+            end: self.bodyEnd(one)
+            over: self.bodyOver(one)
+        }
+    }
+
+    fn bodyOver(&self, one token) bool {
+        if self.templates.IsEmpty() return false
+        self.inTemplate(one)
+    }
+
+    fn bodyWords(&self, all octets.Octets) void {
+        const words = withoutZeros(all)
+        if words.IsEmpty() return
+        self.reopen()
+        self.addWords(words)
+        if !isAllSpace(words) {
+            self.allowsFrames = false
+        }
+    }
+
+    // Opens the element of a tag in the body. It returns true when the tag has
+    // to be read again.
+    fn bodyStart(&self, one token) bool {
+        const traits = self.page.traitsFor(one.name)
+        if (traits & 256) != 0 {
+            self.closeWords()
+            self.add(one)
+            return false
+        }
+        if (traits & 64) != 0 {
+            self.startHeading(one)
+            return false
+        }
+        if (traits & 2) != 0 {
+            self.startFormatting(one)
+            return false
+        }
+        if (traits & 512) != 0 && self.startKnown(one) return false
+        self.reopen()
+        self.add(one)
+        false
+    }
+
+    fn startHeading(&self, one token) void {
+        self.closeWords()
+        if self.page.hasTrait(self.top(), 64) {
+            self.pop()
+        }
+        self.add(one)
+    }
+
+    // Opens the elements that have rules of their own.
+    fn startKnown(&self, one token) bool {
+        if self.startRoot(one) || self.startHeadless(one) return true
+        if self.startBlock(one) || self.startEmpty(one) return true
+        if self.startRaw(one) || self.startChoice(one) return true
+        self.startOther(one)
+    }
+
+    // Handles tags that belong before the body.
+    fn startRoot(&self, one token) bool {
+        if one.name == "html" {
+            if !self.hasTemplate() {
+                self.addSettings(self.open.At(0), one)
+            }
+            return true
+        }
+        if one.name == "body" {
+            if self.hasBody() && !self.hasTemplate() {
+                self.allowsFrames = false
+                self.addSettings(self.open.At(1), one)
+            }
+            return true
+        }
+        if one.name != "frameset" return false
+        if !self.hasBody() || !self.allowsFrames return true
+        self.page.links.Unlink(self.open.At(1))
+        while self.open.Len() > 1 {
+            self.pop()
+        }
+        self.add(one)
+        self.mode = .inFrameset
+        true
+    }
+
+    fn hasBody(self) bool {
+        self.open.Len() > 1 && self.page.Is(self.open.At(1), "body")
+    }
+
+    fn startHeadless(&self, one token) bool {
+        const inner = [
+            "base", "basefont", "bgsound", "link", "meta", "noframes",
+            "script", "style", "template", "title"
+        ]
+        if isOneOf(one.name, inner) return self.headStart(one)
+        isOneOf(one.name, [
+                "caption", "col", "colgroup", "frame", "head", "tbody", "td",
+                "tfoot", "th", "thead", "tr"
+            ])
+    }
+
+    fn startFormatting(&self, one token) void {
+        if one.name == "a" {
+            const old = self.activeNamed("a")
+            if old != 0 {
+                self.adopt("a")
+                removeNode(&self.active, old)
+                removeNode(&self.open, old)
+            }
+        }
+        self.reopen()
+        if one.name == "nobr" && self.hasOpen("nobr") {
+            self.adopt("nobr")
+            self.reopen()
+        }
+        const node = self.add(one)
+        self.keep(node)
+    }
+
+    fn startBlock(&self, one token) bool {
+        if one.name == "pre" || one.name == "listing" {
+            self.closeWords()
+            self.add(one)
+            self.skipsLine = true
+            self.allowsFrames = false
+            return true
+        }
+        if one.name == "form" {
+            self.startForm(one)
+            return true
+        }
+        if one.name == "li" {
+            self.closeItem(["li"])
+            self.add(one)
+            return true
+        }
+        if one.name == "dd" || one.name == "dt" {
+            self.closeItem(["dd", "dt"])
+            self.add(one)
+            return true
+        }
+        if one.name == "plaintext" {
+            self.closeWords()
+            self.add(one)
+            self.from.reading = .plain
+            return true
+        }
+        if one.name != "table" return false
+        if !self.page.isQuirky {
+            self.closeWords()
+        }
+        self.add(one)
+        self.allowsFrames = false
+        self.mode = .inTable
+        true
+    }
+
+    fn startForm(&self, one token) void {
+        const isInner = self.isInTemplate()
+        if self.form != 0 && !isInner return
+        self.closeWords()
+        const node = self.add(one)
+        if !isInner {
+            self.form = node
+        }
+    }
+
+    // Closes the item before a new one, as far as it is within the same list.
+    fn closeItem(&self, names [String]) void {
+        self.allowsFrames = false
+        var at = self.open.Len()
+        while at > 0 {
+            at -= 1
+            const node = self.open.At(at)
+            const isEnd = self.isSpecialNode(node)
+            if !isEnd || self.page.hasTrait(node, 8192) {
+                continue
+            }
+            const name = self.page.Name(node)
+            if self.page.Is(node, name) && isOneOf(name, names) {
+                self.closeImplied(name)
+                self.popTo(name)
+            }
+            break
+        }
+        self.closeWords()
+    }
+
+    fn startEmpty(&self, one token) bool {
+        const name = text.Copy(one.name)
+        const inner = ["area", "br", "embed", "img", "keygen", "wbr"]
+        if isOneOf(name, inner) {
+            self.reopen()
+            self.addEmpty(one)
+            self.allowsFrames = false
+            return true
+        }
+        if name == "param" || name == "source" || name == "track" {
+            self.addEmpty(one)
+            return true
+        }
+        if name == "input" {
+            self.startInput(one)
+            return true
+        }
+        if name == "hr" {
+            self.closeWords()
+            if self.hasOpen("select") {
+                self.closeImplied("")
+            }
+            self.addEmpty(one)
+            self.allowsFrames = false
+            return true
+        }
+        if name != "image" return false
+        self.reopen()
+        var other = newToken(.start, "img", octets.New())
+        const node = self.element(other, .Html)
+        self.addSettings(node, one)
+        self.openNode(node)
+        self.pop()
+        self.allowsFrames = false
+        true
+    }
+
+    fn startInput(&self, one token) void {
+        if self.context != 0 && self.page.Is(self.context, "select") return
+        if self.hasOpen("select") {
+            self.popTo("select")
+        }
+        self.reopen()
+        self.addEmpty(one)
+        if !isHidden(one) {
+            self.allowsFrames = false
+        }
+    }
+
+    // Opens the elements whose words are no tags.
+    fn startRaw(&self, one token) bool {
+        const name = text.Copy(one.name)
+        if name == "textarea" {
+            self.addRaw(one, .letters)
+            self.skipsLine = true
+            self.allowsFrames = false
+            return true
+        }
+        if name == "xmp" {
+            self.closeWords()
+            self.reopen()
+        }
+        if name == "xmp" || name == "iframe" {
+            self.allowsFrames = false
+            self.addRaw(one, .raw)
+            return true
+        }
+        const isHidden = name == "noscript" && self.isScripted
+        if name != "noembed" && !isHidden return false
+        self.addRaw(one, .raw)
+        true
+    }
+
+    fn startChoice(&self, one token) bool {
+        if one.name == "select" {
+            const isWithin = self.context != 0 &&
+                self.page.Is(self.context, "select")
+            if isWithin return true
+            if self.hasOpen("select") {
+                self.popTo("select")
+                return true
+            }
+            self.reopen()
+            self.add(one)
+            self.allowsFrames = false
+            return true
+        }
+        const isOption = one.name == "option"
+        if !isOption && one.name != "optgroup" return false
+        if self.hasOpen("select") {
+            self.closeImplied("optgroup" if isOption else "")
+        } else {
+            if self.page.Is(self.top(), "option") {
+                self.pop()
+            }
+        }
+        self.reopen()
+        self.add(one)
+        true
+    }
+
+    fn startOther(&self, one token) bool {
+        const name = text.Copy(one.name)
+        if name == "button" {
+            if self.hasOpen("button") {
+                self.closeImplied("")
+                self.popTo("button")
+            }
+            self.reopen()
+            self.add(one)
+            self.allowsFrames = false
+            return true
+        }
+        if name == "applet" || name == "marquee" || name == "object" {
+            self.reopen()
+            self.add(one)
+            self.active.Push(0)
+            self.allowsFrames = false
+            return true
+        }
+        if isOneOf(name, ["rb", "rtc", "rp", "rt"]) {
+            const isInner = name == "rp" || name == "rt"
+            if self.hasOpen("ruby") {
+                self.closeImplied("rtc" if isInner else "")
+            }
+            self.add(one)
+            return true
+        }
+        if name != "math" && name != "svg" return false
+        self.reopen()
+        const space = Space.Svg if name == "svg" else Space.Math
+        self.openNode(self.element(one, space))
+        if one.isClosed {
+            self.pop()
+        }
+        true
+    }
+
+    // Closes the element of a tag in the body. It returns true when the tag
+    // has to be read again.
+    fn bodyEnd(&self, one token) bool {
+        const name = text.Copy(one.name)
+        if name == "template" {
+            self.closeTemplate()
+            return false
+        }
+        if name == "body" || name == "html" {
+            if !self.hasOpen("body") return false
+            self.mode = .afterBody
+            return name == "html"
+        }
+        if name == "form" {
+            self.endForm()
+            return false
+        }
+        if name == "p" {
+            if !self.hasNamed("p", 2) {
+                self.addMissing("p")
+            }
+            self.closeWords()
+            return false
+        }
+        if name == "br" {
+            self.reopen()
+            self.addMissing("br")
+            self.pop()
+            self.allowsFrames = false
+            return false
+        }
+        self.endOther(name)
+        false
+    }
+
+    fn endOther(&self, name String) void {
+        const traits = self.page.traitsFor(name)
+        if (traits & 2) != 0 {
+            self.adopt(name)
+            return
+        }
+        if (traits & 64) != 0 {
+            self.endHeading()
+            return
+        }
+        if name == "li" {
+            self.endNamed(name, name, 1)
+            return
+        }
+        if name == "dd" || name == "dt" {
+            self.endNamed(name, name, 0)
+            return
+        }
+        if isOneOf(name, ["applet", "marquee", "object"]) {
+            if self.endNamed(name, "", 0) {
+                self.clearActive()
+            }
+            return
+        }
+        if (traits & 256) != 0 || endsBlock(name) {
+            self.endNamed(name, "", 0)
+            return
+        }
+        self.closeOther(name)
+    }
+
+    // Closes the element of a name, if one is open within reach.
+    fn endNamed(&self, name String, except String, reach i32) bool {
+        if !self.hasNamed(name, reach) return false
+        self.closeImplied(except)
+        self.popTo(name)
+        true
+    }
+
+    fn endHeading(&self) void {
+        const names = ["h1", "h2", "h3", "h4", "h5", "h6"]
+        if !self.hasOneOpen(names, 0) return
+        self.closeImplied("")
+        while !self.page.hasTrait(self.top(), 64) {
+            self.pop()
+        }
+        self.pop()
+    }
+
+    fn endForm(&self) void {
+        if self.isInTemplate() {
+            if self.hasOpen("form") {
+                self.closeImplied("")
+                self.popTo("form")
+            }
+            return
+        }
+        const node = self.form
+        self.form = 0
+        if node == 0 || !self.hasOpenNode(node) return
+        self.closeImplied("")
+        removeNode(&self.open, node)
+    }
+}
+
+fn withoutZeros(data octets.Octets) octets.Octets {
+    if data.Find(0, 0).IsNone() return data.Copy()
+    var out = octets.New()
+    var at usize = 0
+    while at < data.Len() {
+        if data.At(at) != 0 {
+            out.Push(data.At(at))
+        }
+        at += 1
+    }
+    out
+}
+
+fn isHidden(one token) bool {
+    const value = one.value("type") else {
+        return false
+    }
+    lowered(value) == "hidden"
+}
+
+fn isPlainBlock(name String) bool {
+    isOneOf(name, [
+            "div", "p", "ul", "ol", "section", "article", "nav", "header",
+            "footer", "main", "address", "aside", "blockquote", "center",
+            "details", "dialog", "dir", "dl", "fieldset", "figcaption",
+            "figure", "hgroup", "menu", "search", "summary"
+        ])
+}
+
+fn endsBlock(name String) bool {
+    isOneOf(name, ["button", "listing", "pre", "select"])
+}

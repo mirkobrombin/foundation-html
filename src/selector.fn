@@ -1,0 +1,655 @@
+package html
+
+import octets
+import std.text
+import vec
+
+// A selector of CSS, such as `main > p.note`, ready to be used many times.
+struct Selector {
+    // Holds of each part its kind, the numbers of two texts or two numbers, a
+    // list of selectors within it and the next part.
+    parts vec.Rows
+    // Holds of each step its first part, the step before it and how the two
+    // are joined.
+    steps vec.Rows
+    // Holds of each choice its last step, the next choice and how it is
+    // joined to the element that `:has()` is for.
+    choices vec.Rows
+    texts vec.Vec<String>
+    first u64
+
+    fn part(self, at u64, column usize) u64 {
+        self.parts.At(usize.From(at), column)
+    }
+
+    fn step(self, at u64, column usize) u64 {
+        self.steps.At(usize.From(at), column)
+    }
+
+    fn choice(self, at u64, column usize) u64 {
+        self.choices.At(usize.From(at), column)
+    }
+
+    fn textAt(self, at u64) String {
+        const out = self.texts.At(usize.From(at), text.Copy) else {
+            return ""
+        }
+        out
+    }
+}
+
+// Tells why a selector cannot be read.
+struct SelectorFault {
+    // Says what is wrong.
+    Message String
+    // Counts the bytes before the place.
+    At usize
+}
+
+// The kinds of parts:
+//   1 name, 2 id, 3 class, 4 attribute, 5 to 10 attribute with a value,
+//   20 not, 21 one of, 22 has, 23 the element of `:has()`,
+//   30 place from the start, 31 from the end, 32 and 33 the same among
+//   those of its name, 40 root, 41 empty.
+// The ways to join steps: 1 within, 2 right within, 3 right after, 4 after.
+
+// Reads a selector of CSS.
+fn ParseSelector(value String) Result<Selector, SelectorFault> {
+    var from = selectorReader {
+        data = octets.FromText(value)
+        at = 0
+        depth = 0
+        out = noSelector()
+        fault = .None
+    }
+    // The first rows stand for nothing.
+    from.out.parts.Add()
+    from.out.steps.Add()
+    from.out.choices.Add()
+    from.out.first = from.list(false)
+    if from.at < from.data.Len() {
+        from.fail("this sign has no place")
+    }
+    const fault = replace from.fault with .None
+    match $fault {
+        Some(found): {
+            return .Err(found)
+        }
+        None: {}
+    }
+    .Ok(replace from.out with noSelector())
+}
+
+fn noSelector() Selector {
+    Selector {
+        parts = vec.NewRows(5)
+        steps = vec.NewRows(3)
+        choices = vec.NewRows(3)
+        texts = vec.New<String>()
+        first = 0
+    }
+}
+
+struct selectorReader {
+    data octets.Octets
+    at usize
+    depth i32
+    out Selector
+    fault Option<SelectorFault>
+
+    // Keeps the first thing that is wrong. It returns the number of nothing.
+    fn fail(&self, message String) u64 {
+        if self.fault.IsNone() {
+            const words = text.Copy(message)
+            self.fault = .Some(SelectorFault { Message = words At = self.at })
+        }
+        0
+    }
+
+    fn failText(&self, message String) String {
+        self.fail(message)
+        ""
+    }
+
+    fn code(self) u64 {
+        codeAt(self.data, self.at)
+    }
+
+    fn skipSpaces(&self) bool {
+        const start = self.at
+        while isSpace(self.code()) {
+            self.at += 1
+        }
+        self.at > start
+    }
+
+    fn keepText(&self, value String) u64 {
+        self.out.texts.Push(text.Copy(value))
+        u64.From(self.out.texts.Len() - 1)
+    }
+
+    // Reads selectors with commas between them.
+    fn list(&self, isRelative bool) u64 {
+        var first u64 = 0
+        var last u64 = 0
+        while true {
+            const next = self.choice(isRelative)
+            if self.fault.IsSome() return 0
+            if last == 0 {
+                first = next
+            } else {
+                self.out.choices.Set(usize.From(last), 1, next)
+            }
+            last = next
+            if self.code() != 44 return first
+            self.at += 1
+        }
+        first
+    }
+
+    fn choice(&self, isRelative bool) u64 {
+        self.skipSpaces()
+        var step u64 = 0
+        var join u64 = 0
+        const out = self.out.choices.Add()
+        if isRelative {
+            const lead = joinOf(self.code())
+            if lead != 0 {
+                self.at += 1
+                self.skipSpaces()
+            }
+            join = lead if lead != 0 else 1
+            self.out.choices.Set(out, 2, join)
+            step = self.addStep(self.addPart(23, 0, 0, 0), 0, 0)
+        }
+        while true {
+            const first = self.compound()
+            if self.fault.IsSome() return 0
+            step = self.addStep(first, step, join)
+            const isSpaced = self.skipSpaces()
+            const code = self.code()
+            const isOver = self.at >= self.data.Len() || code == 44 ||
+                code == 41
+            if isOver {
+                break
+            }
+            join = joinOf(code)
+            if join != 0 {
+                self.at += 1
+                self.skipSpaces()
+                continue
+            }
+            if !isSpaced return self.fail("this sign has no place")
+            join = 1
+        }
+        self.out.choices.Set(out, 0, step)
+        u64.From(out)
+    }
+
+    fn addStep(&self, first u64, before u64, join u64) u64 {
+        const at = self.out.steps.Add()
+        self.out.steps.Set(at, 0, first)
+        self.out.steps.Set(at, 1, before)
+        self.out.steps.Set(at, 2, join)
+        u64.From(at)
+    }
+
+    fn addPart(&self, kind u64, one u64, two u64, inner u64) u64 {
+        const at = self.out.parts.Add()
+        self.out.parts.Set(at, 0, kind)
+        self.out.parts.Set(at, 1, one)
+        self.out.parts.Set(at, 2, two)
+        self.out.parts.Set(at, 3, inner)
+        u64.From(at)
+    }
+
+    fn addPlace(&self, kind u64, every i64, start i64, inner u64) u64 {
+        self.addPart(kind, moved(every), moved(start), inner)
+    }
+
+    // Reads the parts that all are about the same element. It returns the
+    // first of them.
+    fn compound(&self) u64 {
+        var first u64 = 0
+        var last u64 = 0
+        var isStart = true
+        while self.startsPart(isStart) {
+            const next = self.onePart()
+            if self.fault.IsSome() return 0
+            isStart = false
+            if last == 0 {
+                first = next
+            } else {
+                self.out.parts.Set(usize.From(last), 4, next)
+            }
+            last = next
+        }
+        if isStart return self.fail("a selector has to be here")
+        first
+    }
+
+    fn startsPart(self, isStart bool) bool {
+        const code = self.code()
+        if code == 35 || code == 46 || code == 91 || code == 58 return true
+        isStart && (code == 42 || self.startsName())
+    }
+
+    fn startsName(self) bool {
+        const code = self.code()
+        if code == 45 {
+            const next = codeAt(self.data, self.at + 1)
+            return isNameStart(next) || next == 45 || next == 92
+        }
+        isNameStart(code) || code == 92
+    }
+
+    fn onePart(&self) u64 {
+        const code = self.code()
+        if code == 42 {
+            self.at += 1
+            // An empty name stands for all of them.
+            const name = self.keepText("")
+            return self.addPart(1, name, name, 0)
+        }
+        if code == 35 || code == 46 {
+            self.at += 1
+            const kind u64 = 2 if code == 35 else 3
+            const name = self.name(code == 46)
+            const number = self.keepText(name)
+            return self.addPart(kind, number, 0, 0)
+        }
+        if code == 91 {
+            self.at += 1
+            return self.ofAttribute()
+        }
+        if code == 58 {
+            self.at += 1
+            return self.pseudo()
+        }
+        const name = self.name(true)
+        const exact = self.keepText(name)
+        const low = self.keepText(lowered(name))
+        self.addPart(1, low, exact, 0)
+    }
+
+    // Reads a name, which may have signs after a `\`.
+    fn name(&self, isStrict bool) String {
+        if isStrict && !self.startsName() {
+            return self.failText("a name has to be here")
+        }
+        var out = octets.New()
+        while true {
+            const code = self.code()
+            if code == 92 && self.at + 1 < self.data.Len() {
+                self.escape(&out)
+                continue
+            }
+            if !isNameStart(code) && !isDigit(code) && code != 45 {
+                break
+            }
+            out.Push(code)
+            self.at += 1
+        }
+        if out.IsEmpty() return self.failText("a name has to be here")
+        wordsOf(out)
+    }
+
+    // Reads a sign after a `\`: the sign itself or its number.
+    fn escape(&self, &out octets.Octets) void {
+        self.at += 1
+        var number u64 = 0
+        var count = 0
+        while count < 6 && isHexDigit(self.code()) {
+            number = number * 16 + hexValue(self.code())
+            self.at += 1
+            count += 1
+        }
+        if count == 0 {
+            out.Push(self.code())
+            self.at += 1
+            return
+        }
+        if isSpace(self.code()) {
+            self.at += 1
+        }
+        const isHalf = number >= 55296 && number < 57344
+        const isSound = number != 0 && number < 1114112 && !isHalf
+        out.PushCode(number if isSound else 65533)
+    }
+
+    fn ofAttribute(&self) u64 {
+        self.skipSpaces()
+        const name = self.name(true)
+        self.skipSpaces()
+        const low = lowered(name)
+        const number = self.keepText(low)
+        if self.code() == 93 {
+            self.at += 1
+            return self.addPart(4, number, 0, 0)
+        }
+        const kind = self.comparison()
+        if kind == 0 return 0
+        self.skipSpaces()
+        const value = self.value()
+        self.skipSpaces()
+        // Some attributes hold words whose case never counts.
+        var isLoose = ignoresCase(low)
+        const flag = lowerCode(self.code())
+        if flag == 105 || flag == 115 {
+            isLoose = flag == 105
+            self.at += 1
+            self.skipSpaces()
+        }
+        if self.code() != 93 return self.fail("a ] has to be here")
+        self.at += 1
+        const wanted = self.keepText(loweredIf(value, isLoose))
+        const loose u64 = 1 if isLoose else 0
+        self.addPart(kind, number, wanted, loose)
+    }
+
+    // Reads the sign between an attribute and its value.
+    fn comparison(&self) u64 {
+        const code = self.code()
+        var kind u64 = 0
+        if code == 61 {
+            self.at += 1
+            return 5
+        }
+        if code == 126 {
+            kind = 6
+        }
+        if code == 124 {
+            kind = 7
+        }
+        if code == 94 {
+            kind = 8
+        }
+        if code == 36 {
+            kind = 9
+        }
+        if code == 42 {
+            kind = 10
+        }
+        if kind == 0 || codeAt(self.data, self.at + 1) != 61 {
+            return self.fail("an = has to be here")
+        }
+        self.at += 2
+        kind
+    }
+
+    fn value(&self) String {
+        const quote = self.code()
+        if quote != 34 && quote != 39 return self.name(true)
+        self.at += 1
+        var out = octets.New()
+        while self.at < self.data.Len() {
+            const code = self.code()
+            if code == quote {
+                self.at += 1
+                return wordsOf(out)
+            }
+            if code == 92 && self.at + 1 < self.data.Len() {
+                self.escape(&out)
+                continue
+            }
+            out.Push(code)
+            self.at += 1
+        }
+        self.failText("a quote has to be here")
+    }
+
+    // Reads what follows a `:`.
+    fn pseudo(&self) u64 {
+        const start = self.at
+        const name = lowered(self.name(true))
+        if self.code() == 40 {
+            self.at += 1
+            // Selectors within more others than these are an attack.
+            if self.depth >= 32 return self.fail("too deep")
+            self.depth += 1
+            const out = self.withInner(name, start)
+            if self.fault.IsSome() return 0
+            self.depth -= 1
+            self.skipSpaces()
+            if self.code() != 41 return self.fail("a ) has to be here")
+            self.at += 1
+            return out
+        }
+        const out = self.alone(name)
+        if out != 0 return out
+        self.at = start
+        self.fail("this name is not known")
+    }
+
+    // Makes the part for a name without anything after it.
+    fn alone(&self, name String) u64 {
+        if name == "root" return self.addPart(40, 0, 0, 0)
+        if name == "empty" return self.addPart(41, 0, 0, 0)
+        const kind = placeKind(name)
+        if kind != 0 return self.addPlace(kind, 0, 1, 0)
+        if name == "only-child" return self.pair(30)
+        if name == "only-of-type" return self.pair(32)
+        0
+    }
+
+    // Makes a part for an element that is the first and the last one.
+    fn pair(&self, kind u64) u64 {
+        const last = self.addPlace(kind + 1, 0, 1, 0)
+        const step = self.addStep(last, 0, 0)
+        const choice = self.out.choices.Add()
+        self.out.choices.Set(choice, 0, step)
+        const out = self.addPart(21, 0, 0, u64.From(choice))
+        const first = self.addPlace(kind, 0, 1, 0)
+        // The step holds both, so they are one part to the caller.
+        self.out.parts.Set(usize.From(last), 4, first)
+        out
+    }
+
+    fn withInner(
+        &self,
+        name String,
+        start usize
+    ) u64 {
+        if name == "not" {
+            const inner = self.list(false)
+            return self.addPart(20, 0, 0, inner)
+        }
+        if name == "is" || name == "where" {
+            const inner = self.list(false)
+            return self.addPart(21, 0, 0, inner)
+        }
+        if name == "has" {
+            const inner = self.list(true)
+            return self.addPart(22, 0, 0, inner)
+        }
+        if name == "nth-child" return self.place(30)
+        if name == "nth-last-child" return self.place(31)
+        if name == "nth-of-type" return self.place(32)
+        if name == "nth-last-of-type" return self.place(33)
+        self.at = start
+        self.fail("this name is not known")
+    }
+
+    // Reads a rule such as `2n+1` for the places of elements.
+    fn place(&self, kind u64) u64 {
+        self.skipSpaces()
+        const words = self.placeWords()
+        const rule = placeRule(words) else {
+            return self.fail("a rule such as 2n+1 has to be here")
+        }
+        self.skipSpaces()
+        var inner u64 = 0
+        if kind < 32 && holdsAt(self.data, self.at, "of") {
+            self.at += 2
+            inner = self.list(false)
+        }
+        self.addPlace(kind, rule.every, rule.start, inner)
+    }
+
+    // Takes the signs of a rule, without the spaces around its sign.
+    fn placeWords(&self) octets.Octets {
+        var out = octets.New()
+        while self.at < self.data.Len() {
+            const code = lowerCode(self.code())
+            if isSpace(code) {
+                if !self.joinsRule(out) {
+                    break
+                }
+                self.skipSpaces()
+                continue
+            }
+            if !isDigit(code) && !isLetter(code) && !isRuleSign(code) {
+                break
+            }
+            out.Push(code)
+            self.at += 1
+        }
+        out
+    }
+
+    // Tells whether the spaces here are next to the sign of a rule.
+    fn joinsRule(self, before octets.Octets) bool {
+        var next = self.at
+        while isSpace(codeAt(self.data, next)) {
+            next += 1
+        }
+        if isRuleSign(codeAt(self.data, next)) return true
+        const size = before.Len()
+        size > 0 && isRuleSign(before.At(size - 1))
+    }
+}
+
+@total
+fn isRuleSign(code u64) bool {
+    code == 43 || code == 45
+}
+
+fn placeKind(name String) u64 {
+    if name == "first-child" return 30
+    if name == "last-child" return 31
+    if name == "first-of-type" return 32
+    if name == "last-of-type" return 33
+    0
+}
+
+fn joinOf(code u64) u64 {
+    if code == 62 return 2
+    if code == 43 return 3
+    if code == 126 return 4
+    0
+}
+
+@total
+fn isNameStart(code u64) bool {
+    isLetter(code) || code == 95 || code >= 128
+}
+
+@total
+fn isHexDigit(code u64) bool {
+    isDigit(code) || (code >= 97 && code <= 102) || (code >= 65 && code <= 70)
+}
+
+fn hexValue(code u64) u64 {
+    if code <= 57 return code - 48
+    lowerCode(code) - 87
+}
+
+// Reads digits up to nine of them, and nothing else.
+fn digitsOf(data octets.Octets, start usize, end usize) Option<i64> {
+    if end <= start || end - start > 9 return .None
+    var out i64 = 0
+    var at = start
+    while at < end {
+        const code = data.At(at)
+        if !isDigit(code) return .None
+        out = out * 10 + i64From(code - 48)
+        at += 1
+    }
+    .Some(out)
+}
+
+fn i64From(value u64) i64 {
+    const out = i64.From(value) else {
+        return 0
+    }
+    out
+}
+
+// Reads a number with or without a sign.
+fn numberIn(data octets.Octets, start usize, end usize) Option<i64> {
+    const code = codeAt(data, start)
+    const hasSign = code == 43 || code == 45
+    var from = start
+    if hasSign {
+        from += 1
+    }
+    const out = digitsOf(data, from, end) else {
+        return .None
+    }
+    if code == 45 return .Some(0 - out)
+    .Some(out)
+}
+
+// Tells which elements a rule such as `2n+1` counts.
+struct rule {
+    every i64
+    start i64
+}
+
+fn placeRule(words octets.Octets) Option<rule> {
+    const whole = wordsOf(words)
+    if whole == "odd" return .Some(rule { every = 2 start = 1 })
+    if whole == "even" return .Some(rule { every = 2 start = 0 })
+    const size = words.Len()
+    const sign = words.Find(110, 0) else {
+        const start = numberIn(words, 0, size) else {
+            return .None
+        }
+        return .Some(rule { every = 0 start = start })
+    }
+    const every = everyIn(words, sign) else {
+        return .None
+    }
+    if sign + 1 == size return .Some(rule { every = every start = 0 })
+    const code = words.At(sign + 1)
+    if code != 43 && code != 45 return .None
+    const start = numberIn(words, sign + 1, size) else {
+        return .None
+    }
+    .Some(rule { every = every start = start })
+}
+
+// Reads what is before the `n`, where a sign alone stands for one.
+fn everyIn(words octets.Octets, end usize) Option<i64> {
+    const code = codeAt(words, 0)
+    if end == 0 return .Some(1)
+    if end == 1 && code == 43 return .Some(1)
+    if end == 1 && code == 45 return .Some(-1)
+    numberIn(words, 0, end)
+}
+
+// Rows hold no numbers below zero, so those of rules are moved up.
+fn moved(value i64) u64 {
+    const out = u64.From(value + 4294967296) else {
+        return 0
+    }
+    out
+}
+
+fn movedBack(value u64) i64 {
+    i64From(value) - 4294967296
+}
+
+// Tells whether the case of the value of an attribute never counts in HTML.
+fn ignoresCase(name String) bool {
+    isOneOf(name, [
+            "accept", "accept-charset", "align", "alink", "axis", "bgcolor",
+            "charset", "checked", "clear", "codetype", "color", "compact",
+            "declare", "defer", "dir", "direction", "disabled", "enctype",
+            "face", "frame", "hreflang", "http-equiv", "lang", "language",
+            "link", "media", "method", "multiple", "nohref", "noresize",
+            "noshade", "nowrap", "readonly", "rel", "rev", "rules", "scope",
+            "scrolling", "selected", "shape", "target", "text", "type",
+            "valign", "valuetype", "vlink"
+        ])
+}

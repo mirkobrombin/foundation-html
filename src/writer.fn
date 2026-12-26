@@ -1,0 +1,180 @@
+package html
+
+import entities
+import octets
+
+methods Document {
+    // Writes the whole page as HTML.
+    fn Html(self) String {
+        self.HtmlWithin(1)
+    }
+
+    // Writes a node and all within it as HTML.
+    fn HtmlOf(self, node u64) String {
+        var out = octets.New()
+        self.write(&out, node)
+        wordsOf(out)
+    }
+
+    // Writes what is within a node as HTML.
+    fn HtmlWithin(self, node u64) String {
+        var out = octets.New()
+        self.writeWithin(&out, node)
+        wordsOf(out)
+    }
+
+    fn writeWithin(self, &out octets.Octets, node u64) void {
+        const inner = self.nodes.At(usize.From(node), 5)
+        if inner != 0 {
+            self.writeWithin(&out, inner)
+            return
+        }
+        var next = self.links.First(node)
+        while next != 0 {
+            self.write(&out, next)
+            next = self.links.Next(next)
+        }
+    }
+
+    fn write(self, &out octets.Octets, node u64) void {
+        self.Each(node, fn(at u64, isStart bool) void capture(&out, self) {
+            if self.Kind(at) == .Element {
+                if isStart {
+                    self.writeStart(&out, at)
+                } else {
+                    self.writeEnd(&out, at)
+                }
+                return
+            }
+            if isStart {
+                self.writeWords(&out, at)
+            }
+        })
+    }
+
+    fn writeStart(self, &out octets.Octets, node u64) void {
+        out.AddText("<" + self.Name(node))
+        self.EachAttribute(
+            node,
+            fn(name String, value String) void capture(&out) {
+                out.AddText(" " + name + "=\"")
+                const data = octets.FromText(value)
+                entities.AddEncoded(&out, data, 0, data.Len(), "&<>\"")
+                out.Push(34)
+            }
+        )
+        out.Push(62)
+        // A reader drops the first line end within these, so it needs two.
+        const first = self.links.First(node)
+        const isLoose = self.Is(node, "pre") || self.Is(node, "listing") ||
+            self.Is(node, "textarea")
+        if isLoose && first != 0 && self.startsLine(first) {
+            out.Push(10)
+        }
+        const inner = self.nodes.At(usize.From(node), 5)
+        if inner != 0 {
+            self.writeWithin(&out, inner)
+        }
+    }
+
+    fn startsLine(self, node u64) bool {
+        if self.Kind(node) != .Text return false
+        codeAt(octets.FromText(self.Data(node)), 0) == 10
+    }
+
+    fn writeEnd(self, &out octets.Octets, node u64) void {
+        if self.hasTrait(node, 32) return
+        out.AddText("</" + self.Name(node) + ">")
+    }
+
+    fn writeWords(self, &out octets.Octets, node u64) void {
+        const data = octets.FromText(self.Data(node))
+        match self.Kind(node) {
+            Doctype: self.writeDoctype(&out, node)
+            Text: {
+                const parent = self.links.Parent(node)
+                if parent != 0 && self.isRaw(parent) {
+                    writeRaw(&out, data, self.Name(parent))
+                    return
+                }
+                entities.AddEncoded(&out, data, 0, data.Len(), "&<>")
+            }
+            Comment: writeComment(&out, data)
+            Instruction: {
+                out.AddText("<?" + self.Name(node) + " ")
+                entities.AddEncoded(&out, data, 0, data.Len(), ">")
+                out.AddText("?>")
+            }
+            _: {}
+        }
+    }
+
+    // Tells whether the words of an element have no references.
+    fn isRaw(self, node u64) bool {
+        if self.Kind(node) != .Element || self.Space(node) != .Html {
+            return false
+        }
+        isOneOf(self.Name(node), [
+                "iframe", "noembed", "noframes", "plaintext", "script", "style",
+                "xmp"
+            ])
+    }
+
+    fn writeDoctype(self, &out octets.Octets, node u64) void {
+        out.AddText("<!DOCTYPE " + self.Name(node))
+        const hasPublic = self.Has(node, "public")
+        const hasSystem = self.Has(node, "system")
+        if hasPublic {
+            const id = idOf(self.Attribute(node, "public"))
+            out.AddText(" PUBLIC " + quotedId(id))
+        }
+        if hasSystem {
+            const id = idOf(self.Attribute(node, "system"))
+            const word = " " if hasPublic else " SYSTEM "
+            out.AddText(word + quotedId(id))
+        }
+        out.Push(62)
+    }
+}
+
+fn quotedId(id String) String {
+    const hasQuote = octets.FromText(id).Find(34, 0).IsSome()
+    if hasQuote return "'" + id + "'"
+    "\"" + id + "\""
+}
+
+// Writes words that have no references. The end of their element within them
+// becomes `<\/`, which programs and styles take for the same.
+fn writeRaw(&out octets.Octets, data octets.Octets, name String) void {
+    var at usize = 0
+    while at < data.Len() {
+        const code = data.At(at)
+        out.Push(code)
+        if code == 60 && holdsAt(data, at + 1, "/" + name) {
+            out.Push(92)
+        }
+        at += 1
+    }
+}
+
+// Writes a comment. What would end it too early gets a space.
+fn writeComment(&out octets.Octets, data octets.Octets) void {
+    out.AddText("<!--")
+    var at usize = 0
+    while at < data.Len() {
+        const code = data.At(at)
+        if code == 62 && endsComment(data, at) {
+            out.Push(32)
+        }
+        out.Push(code)
+        at += 1
+    }
+    out.AddText("-->")
+}
+
+fn endsComment(data octets.Octets, at usize) bool {
+    if at == 0 return true
+    if at == 1 return data.At(0) == 45
+    if data.Holds(octets.FromText("--"), at - 2) return true
+    at > 2 && data.Holds(octets.FromText("--!"), at - 3)
+}

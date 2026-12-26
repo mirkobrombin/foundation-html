@@ -1,0 +1,390 @@
+package html
+
+import octets
+import std.text
+import vec
+
+methods Document {
+    // Returns the elements below a node that a selector is for, in the order
+    // of the page. Those above the node count for what a selector asks of
+    // them.
+    fn Select(self, node u64, selector Selector) vec.Words {
+        self.search(node, selector, 0)
+    }
+
+    // Returns the first element below a node that a selector is for.
+    fn SelectFirst(self, node u64, selector Selector) Option<u64> {
+        const found = self.search(node, selector, 1)
+        if found.IsEmpty() return .None
+        .Some(found.At(0))
+    }
+
+    // Tells whether a selector is for a node.
+    fn Matches(self, node u64, selector Selector) bool {
+        if self.Kind(node) != .Element return false
+        var run = newMatcher(selector)
+        run.list(self, selector, selector.first, node, 0)
+    }
+
+    // Finds up to some elements, or all for a limit of zero.
+    fn search(self, node u64, selector Selector, limit i32) vec.Words {
+        var out = vec.NewWords()
+        var count = 0
+        var run = newMatcher(selector)
+        var next = self.links.Follow(node, node)
+        while next != 0 {
+            const isElement = self.Kind(next) == .Element
+            if isElement && run.list(self, selector, selector.first, next, 0) {
+                out.Push(next)
+                count += 1
+                if count == limit return out
+            }
+            next = self.links.Follow(next, node)
+        }
+        out
+    }
+
+    // Returns the element before one, or 0.
+    fn elementBefore(self, node u64) u64 {
+        var out = self.links.Previous(node)
+        while out != 0 && self.Kind(out) != .Element {
+            out = self.links.Previous(out)
+        }
+        out
+    }
+
+    fn elementAfter(self, node u64) u64 {
+        var out = self.links.Next(node)
+        while out != 0 && self.Kind(out) != .Element {
+            out = self.links.Next(out)
+        }
+        out
+    }
+
+    // Returns the element around one or the one before it.
+    fn elementNear(self, node u64, goesUp bool) u64 {
+        if goesUp return self.elementAround(node)
+        self.elementBefore(node)
+    }
+
+    fn elementAround(self, node u64) u64 {
+        const out = self.links.Parent(node)
+        if out == 0 || self.Kind(out) != .Element return 0
+        out
+    }
+
+    fn hasNothing(self, node u64) bool {
+        var next = self.links.First(node)
+        while next != 0 {
+            const kind = self.Kind(next)
+            if kind == .Element return false
+            if kind == .Text && !text.IsEmpty(self.Data(next)) return false
+            next = self.links.Next(next)
+        }
+        true
+    }
+}
+
+// Tells how far a search for an element failed, so that no part of a page is
+// searched again in vain.
+enum outcome {
+    found
+    // An element before this one may do.
+    beside
+    // An element around this one may do.
+    around
+    // No other element does.
+    nowhere
+}
+
+// Looks up which elements a selector is for.
+struct matcher {
+    // Holds of each part the last element whose place was counted, and that
+    // place. The next one is right after it most of the time.
+    counted vec.Rows
+
+    // Tells whether one of the selectors is for an element. The anchor is the
+    // element that `:has()` is for.
+    fn list(
+        &self,
+        page Document,
+        from Selector,
+        first u64,
+        node u64,
+        anchor u64
+    ) bool {
+        var at = first
+        while at != 0 {
+            const last = from.choice(at, 0)
+            if self.step(page, from, last, node, anchor) == .found return true
+            at = from.choice(at, 1)
+        }
+        false
+    }
+
+    fn step(
+        &self,
+        page Document,
+        from Selector,
+        step u64,
+        node u64,
+        anchor u64
+    ) outcome {
+        var part = from.step(step, 0)
+        while part != 0 {
+            if !self.part(page, from, part, node, anchor) return .beside
+            part = from.part(part, 4)
+        }
+        if from.step(step, 1) == 0 return .found
+        self.before(page, from, step, node, anchor)
+    }
+
+    // Looks for an element that the step before one is for.
+    fn before(
+        &self,
+        page Document,
+        from Selector,
+        step u64,
+        node u64,
+        anchor u64
+    ) outcome {
+        const before = from.step(step, 1)
+        const join = from.step(step, 2)
+        const goesUp = join < 3
+        var next = node
+        while true {
+            next = page.elementNear(next, goesUp)
+            if next == 0 {
+                if goesUp return .nowhere
+                return .around
+            }
+            const got = self.step(page, from, before, next, anchor)
+            const isOver = got == .found || got == .nowhere || join == 3
+            if isOver return got
+            if join == 2 || (join == 4 && got == .around) return .around
+        }
+        .nowhere
+    }
+
+    fn part(
+        &self,
+        page Document,
+        from Selector,
+        part u64,
+        node u64,
+        anchor u64
+    ) bool {
+        const kind = from.part(part, 0)
+        const inner = from.part(part, 3)
+        if kind < 11 return holds(page, from, part, node)
+        if kind == 23 return node == anchor
+        if kind == 22 return self.has(page, from, inner, node)
+        if kind == 40 || kind == 41 return holdsAlone(page, kind, node)
+        if kind >= 30 return self.hasPlace(page, from, part, node, anchor)
+        self.list(page, from, inner, node, anchor) == (kind == 21)
+    }
+
+    // Tells whether an element has another one that a selector is for.
+    fn has(
+        &self,
+        page Document,
+        from Selector,
+        first u64,
+        node u64
+    ) bool {
+        var at = first
+        while at != 0 {
+            const last = from.choice(at, 0)
+            // The search goes through what is within the element, or through
+            // what is within the one around it for those after it.
+            const isWithin = from.choice(at, 2) < 3
+            var root = node
+            if !isWithin {
+                root = page.links.Parent(node)
+            }
+            var next = page.links.Follow(node, root)
+            if !isWithin {
+                next = page.links.Leap(node, root)
+            }
+            while next != 0 {
+                const isElement = page.Kind(next) == .Element
+                if isElement &&
+                    self.step(page, from, last, next, node) == .found
+                {
+                    return true
+                }
+                next = page.links.Follow(next, root)
+            }
+            at = from.choice(at, 1)
+        }
+        false
+    }
+
+    fn hasPlace(
+        &self,
+        page Document,
+        from Selector,
+        part u64,
+        node u64,
+        anchor u64
+    ) bool {
+        const inner = from.part(part, 3)
+        if inner != 0 && !self.list(page, from, inner, node, anchor) {
+            return false
+        }
+        const place = self.countPlace(page, from, part, node, anchor)
+        const every = movedBack(from.part(part, 1))
+        const start = movedBack(from.part(part, 2))
+        const rest = i64From(place) - start
+        if every == 0 return rest == 0
+        rest % every == 0 && rest / every >= 0
+    }
+
+    // Counts the place of an element among those next to it.
+    fn countPlace(
+        &self,
+        page Document,
+        from Selector,
+        part u64,
+        node u64,
+        anchor u64
+    ) u64 {
+        const kind = from.part(part, 0)
+        const row = usize.From(part)
+        const isBack = kind == 31 || kind == 33
+        const old = self.counted.At(row, 0)
+        const oldPlace = self.counted.At(row, 1)
+        var out u64 = 1
+        var next = page.elementBefore(node)
+        while next != 0 && !self.counts(page, from, part, node, next, anchor) {
+            next = page.elementBefore(next)
+        }
+        if next != 0 && next == old {
+            out = oldPlace + 1
+            if isBack {
+                out = oldPlace - 1
+            }
+        } else {
+            next = node
+            while true {
+                if isBack {
+                    next = page.elementAfter(next)
+                } else {
+                    next = page.elementBefore(next)
+                }
+                if next == 0 {
+                    break
+                }
+                if self.counts(page, from, part, node, next, anchor) {
+                    out += 1
+                }
+            }
+        }
+        self.counted.Set(row, 0, node)
+        self.counted.Set(row, 1, out)
+        out
+    }
+
+    fn counts(
+        &self,
+        page Document,
+        from Selector,
+        part u64,
+        node u64,
+        other u64,
+        anchor u64
+    ) bool {
+        const inner = from.part(part, 3)
+        if inner != 0 return self.list(page, from, inner, other, anchor)
+        if from.part(part, 0) < 32 return true
+        const left = usize.From(node)
+        const right = usize.From(other)
+        const isSame = page.nodes.At(left, 2) == page.nodes.At(right, 2)
+        isSame && page.nodes.At(left, 1) == page.nodes.At(right, 1)
+    }
+}
+
+fn newMatcher(selector Selector) matcher {
+    var counted = vec.NewRows(2)
+    while counted.Len() < selector.parts.Len() {
+        counted.Add()
+    }
+    matcher { counted = counted }
+}
+
+// Tells whether a name, a mark or a value is right for an element.
+fn holds(page Document, from Selector, part u64, node u64) bool {
+    const kind = from.part(part, 0)
+    if kind == 1 return hasName(page, from, part, node)
+    if kind < 5 return hasMark(page, from, part, node)
+    hasValue(page, from, part, node)
+}
+
+fn holdsAlone(page Document, kind u64, node u64) bool {
+    if kind == 40 return page.links.Parent(node) == 1
+    page.hasNothing(node)
+}
+
+fn hasName(page Document, from Selector, part u64, node u64) bool {
+    var column usize = 1
+    if page.Space(node) != .Html {
+        column = 2
+    }
+    const wanted = from.textAt(from.part(part, column))
+    text.IsEmpty(wanted) || page.isNamed(node, wanted)
+}
+
+// Looks for an id, a class or an attribute.
+fn hasMark(page Document, from Selector, part u64, node u64) bool {
+    const kind = from.part(part, 0)
+    const wanted = from.textAt(from.part(part, 1))
+    if kind == 4 return page.Has(node, wanted)
+    const name = "id" if kind == 2 else "class"
+    const value = page.Attribute(node, name) else {
+        return false
+    }
+    // Old pages do not mind the case of these.
+    if page.isQuirky {
+        return holdsMark(lowered(value), lowered(wanted), kind == 2)
+    }
+    holdsMark(value, wanted, kind == 2)
+}
+
+fn holdsMark(value String, wanted String, isWhole bool) bool {
+    if isWhole return value == wanted
+    holdsWord(octets.FromText(value), octets.FromText(wanted))
+}
+
+fn hasValue(page Document, from Selector, part u64, node u64) bool {
+    const name = from.textAt(from.part(part, 1))
+    const found = page.Attribute(node, name) else {
+        return false
+    }
+    const isLoose = from.part(part, 3) == 1
+    const value = octets.FromText(loweredIf(found, isLoose))
+    const wanted = octets.FromText(from.textAt(from.part(part, 2)))
+    compares(from.part(part, 0), value, wanted)
+}
+
+fn compares(
+    kind u64,
+    value octets.Octets,
+    wanted octets.Octets
+) bool {
+    const size = wanted.Len()
+    const isStart = value.Holds(wanted, 0)
+    if kind == 5 return isStart && value.Len() == size
+    if kind == 6 return holdsWord(value, wanted)
+    if kind == 7 {
+        return isStart && (value.Len() == size || value.At(size) == 45)
+    }
+    if size == 0 || size > value.Len() return false
+    if kind == 8 return isStart
+    if kind == 9 return value.Holds(wanted, value.Len() - size)
+    value.FindPart(wanted, 0).IsSome()
+}
+
+fn loweredIf(value String, isLoose bool) String {
+    if isLoose return lowered(value)
+    text.Copy(value)
+}

@@ -1,0 +1,182 @@
+package html
+
+import std.text
+
+// The traits of names, as numbers that can be added:
+//   1 special, 2 formatting, 4 ends the search for an open element,
+//   8 may lack its end, 16 may lack its end within a template,
+//   32 has nothing within it, 64 a heading, 128 a part of a table,
+//   256 a block without rules of its own, 512 has rules of its own,
+//   1024, 2048 and 4096 end the search in lists, buttons and tables,
+//   8192 does not end the search for an item, 16384 a template,
+//   32768 holds words or HTML in MathML, 65536 the same in SVG.
+fn traitsOf(name String) u64 {
+    var out u64 = 0
+    if isSpecial(name) {
+        out += 1
+    }
+    if isFormatting(name) {
+        out += 2
+    }
+    if endsScope(name) {
+        out += 4
+    }
+    if lacksEnd(name) {
+        out += 24
+    }
+    if isTablePart(name) {
+        out += 16
+    }
+    if isPlainBlock(name) {
+        out += 256
+    }
+    if hasRules(name) {
+        out += 512
+    }
+    out + moreTraits(name) + reachTraits(name) + borderTraits(name)
+}
+
+fn reachTraits(name String) u64 {
+    if name == "ol" || name == "ul" return 1024
+    if name == "button" return 2048
+    if name == "html" || name == "table" return 4096
+    if name == "template" return 20480
+    if name == "address" || name == "div" || name == "p" return 8192
+    0
+}
+
+fn borderTraits(name String) u64 {
+    const words = ["annotation-xml", "mi", "mn", "mo", "ms", "mtext"]
+    if isOneOf(name, words) return 32768
+    if isOneOf(name, ["desc", "foreignObject", "title"]) return 65536
+    0
+}
+
+fn moreTraits(name String) u64 {
+    const headings = ["h1", "h2", "h3", "h4", "h5", "h6"]
+    if isOneOf(name, headings) return 64
+    if isOneOf(name, ["table", "tbody", "tfoot", "thead", "tr"]) return 128
+    if isEmptyName(name) return 32
+    0
+}
+
+fn isSpecial(name String) bool {
+    isOneOf(name, [
+            "address", "applet", "area", "article", "aside", "base",
+            "basefont", "bgsound", "blockquote", "body", "br", "button",
+            "caption", "center", "col", "colgroup", "dd", "details", "dir",
+            "div", "dl", "dt", "embed", "fieldset", "figcaption", "figure",
+            "footer", "form", "frame", "frameset", "h1", "h2", "h3", "h4",
+            "h5", "h6", "head", "header", "hgroup", "hr", "html", "iframe",
+            "img", "input", "keygen", "li", "link", "listing", "main",
+            "marquee", "menu", "meta", "nav", "noembed", "noframes",
+            "noscript", "object", "ol", "p", "param", "plaintext", "pre",
+            "script", "search", "section", "select", "source", "style",
+            "summary", "table", "tbody", "td", "template", "textarea",
+            "tfoot", "th", "thead", "title", "tr", "track", "ul", "wbr",
+            "xmp"
+        ])
+}
+
+// Tells whether the tag of an element does more in a body than open it.
+fn hasRules(name String) bool {
+    const more = [
+        "image", "math", "optgroup", "option", "rb", "rp", "rt", "rtc", "svg"
+    ]
+    isSpecial(name) || isOneOf(name, more)
+}
+
+fn isFormatting(name String) bool {
+    isOneOf(name, [
+            "a", "b", "big", "code", "em", "font", "i", "nobr", "s", "small",
+            "strike", "strong", "tt", "u"
+        ])
+}
+
+fn endsScope(name String) bool {
+    isOneOf(name, [
+            "applet", "caption", "html", "table", "td", "th", "marquee",
+            "object", "select", "template"
+        ])
+}
+
+fn lacksEnd(name String) bool {
+    isOneOf(name, [
+            "dd", "dt", "li", "optgroup", "option", "p", "rb", "rp", "rt",
+            "rtc"
+        ])
+}
+
+fn isTablePart(name String) bool {
+    isOneOf(name, [
+            "caption", "colgroup", "tbody", "td", "tfoot", "th", "thead", "tr"
+        ])
+}
+
+// Tells whether an element never has anything within it and no end.
+fn isEmptyName(name String) bool {
+    isOneOf(name, [
+            "area", "base", "basefont", "bgsound", "br", "col", "embed",
+            "frame", "hr", "img", "input", "keygen", "link", "meta", "param",
+            "source", "track", "wbr"
+        ])
+}
+
+// Returns the name of an element of SVG with its large letters.
+fn svgName(name String) String {
+    withCapitals(name, [
+            "altGlyph", "altGlyphDef", "altGlyphItem", "animateColor",
+            "animateMotion", "animateTransform", "clipPath", "feBlend",
+            "feColorMatrix", "feComponentTransfer", "feComposite",
+            "feConvolveMatrix", "feDiffuseLighting", "feDisplacementMap",
+            "feDistantLight", "feDropShadow", "feFlood", "feFuncA", "feFuncB",
+            "feFuncG", "feFuncR", "feGaussianBlur", "feImage", "feMerge",
+            "feMergeNode", "feMorphology", "feOffset", "fePointLight",
+            "feSpecularLighting", "feSpotLight", "feTile", "feTurbulence",
+            "foreignObject", "glyphRef", "linearGradient", "radialGradient",
+            "textPath"
+        ])
+}
+
+fn svgAttribute(name String) String {
+    withCapitals(name, [
+            "attributeName", "attributeType", "baseFrequency", "baseProfile",
+            "calcMode", "clipPathUnits", "diffuseConstant", "edgeMode",
+            "filterUnits", "glyphRef", "gradientTransform", "gradientUnits",
+            "kernelMatrix", "kernelUnitLength", "keyPoints", "keySplines",
+            "keyTimes", "lengthAdjust", "limitingConeAngle", "markerHeight",
+            "markerUnits", "markerWidth", "maskContentUnits", "maskUnits",
+            "numOctaves", "pathLength", "patternContentUnits",
+            "patternTransform", "patternUnits", "pointsAtX", "pointsAtY",
+            "pointsAtZ", "preserveAlpha", "preserveAspectRatio",
+            "primitiveUnits", "refX", "refY", "repeatCount", "repeatDur",
+            "requiredExtensions", "requiredFeatures", "specularConstant",
+            "specularExponent", "spreadMethod", "startOffset", "stdDeviation",
+            "stitchTiles", "surfaceScale", "systemLanguage", "tableValues",
+            "targetX", "targetY", "textLength", "viewBox", "viewTarget",
+            "xChannelSelector", "yChannelSelector", "zoomAndPan"
+        ])
+}
+
+fn withCapitals(name String, names [String]) String {
+    const size = text.ByteLen(name)
+    for one in names {
+        if text.ByteLen(one) == size && lowered(one) == name {
+            return text.Copy(one)
+        }
+    }
+    text.Copy(name)
+}
+
+// Tells which space the name of an attribute such as `xlink:href` belongs to:
+// 1 for XLink, 2 for XML, 3 for XMLNS, or 0 for none.
+fn attributeSpace(name String) u64 {
+    const links = [
+        "xlink:actuate", "xlink:arcrole", "xlink:href", "xlink:role",
+        "xlink:show", "xlink:title", "xlink:type"
+    ]
+    if isOneOf(name, links) return 1
+    if name == "xml:lang" || name == "xml:space" return 2
+    if name == "xmlns" || name == "xmlns:xlink" return 3
+    0
+}

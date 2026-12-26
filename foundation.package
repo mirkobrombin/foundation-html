@@ -1,0 +1,11 @@
+format foundation.package/v1
+name html
+version 0.1.0
+language 2
+fcs strict
+source src
+test_source tests
+dependency entities ^0.1.0 registry foundation
+dependency octets ^0.1.3 registry foundation
+dependency tree ^0.1.0 registry foundation
+dependency vec ^0.1.3 registry foundation

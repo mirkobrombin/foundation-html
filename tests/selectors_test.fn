@@ -1,0 +1,61 @@
+package html
+
+import std.format
+
+fn selectorOf(value String) Selector {
+    match ParseSelector(value) {
+        Ok(out): out
+        Err(fault): panic(value + ": " + fault.Message)
+    }
+}
+
+// Returns the places of the elements that a selector finds.
+fn placesOf(page Document, value String) String {
+    const found = page.Select(1, selectorOf(value))
+    var out = "A"
+    var at usize = 0
+    var place = 0
+    page.Each(1, fn(node u64, isStart bool) void capture(
+            &out,
+            &at,
+            &place,
+            page,
+            found
+        ) {
+            if !isStart || page.Kind(node) != .Element return
+            if at < found.Len() && found.At(at) == node {
+                out += " " + format.I32(place)
+                at += 1
+            }
+            place += 1
+        })
+    out
+}
+
+test "selectors find what they should" {
+    const data = readData("selectors.txt")
+    var page = New()
+    var selector = ""
+    var faults = 0
+    var at usize = 0
+    while at < data.Len() {
+        const end = endOfLine(data, at)
+        const line = wordsIn(data, at, end)
+        const kind = data.At(at)
+        if kind == 72 {
+            page = Parse(wordsIn(data, at + 2, end))
+        }
+        if kind == 81 {
+            selector = wordsIn(data, at + 2, end)
+        }
+        if kind == 65 {
+            const got = placesOf(page, selector)
+            if got != line {
+                faults += 1
+                print(selector + "\nwanted " + line + "\ngot " + got)
+            }
+        }
+        at = end + 1
+    }
+    expect(faults == 0)
+}

@@ -1,0 +1,1892 @@
+H <!DOCTYPE html><body><span class="big-one b" rel="x"><span></span><span class="big-one"><section><span class="b"><q></q><q></q></span><section class="big-one c" id="n3" title=""><section class="big-one" id="n4" rel="x-y"></section></section><div title="Zed"><ins></ins><q></q></div></section><!--note--><div></div><q><q class="c" id="n1" title="x"><span id="n3" title="x-y"></span><ins></ins></q><!--note--><section title=""><section id="n1" rel="x-y"></section></section><q title=""><span class="big-one a" title="x-y"></span><span class="b big-one" title="Zed"></span>word</q><q class="big-one" title="Zed"><section class="c big-one"></section><span class="b big-one" title="x"></span><ins></ins></q></q></span><span id="n2" title="Zed"><ins class="a b"><div><div></div><q></q><q title="x"></q></div>wordword<span class="b a" rel="x"><section></section><ins class="a big-one" id="n3"></ins><section class="big-one a"></section></span><section><ins class="a c"></ins></section></ins><span class="c a">wordword<ins id="n1" title="x"><div class="a c" title="x-y"></div><ins class="b a" id="n1"></ins></ins><q rel="xyz">word</q></span></span></span>
+Q q ~ q:has(+ ins:has(~ :empty)) + div
+A
+Q div.a:nth-last-child(-2n+5), *[id^="x-y"] *.b
+A
+Q span:where(section, span:not(div.c > .c > ins, span[class="" i] ~ ins ins.big-one#n2)):last-child div:nth-last-of-type(+2n), q ins
+A 19 28
+Q section
+A 6 10 11 20 21 26 36 38 39
+Q #n1 > q:first-of-type, *:not(div, div:has(~ [class=""] *.a.b)[rel="x-y"] > span:nth-child(2n+1 of div + div.b, ins[class*="x"])) ins#n1
+A 42 44
+Q span[id^="x y" i]:has(+ .big-one ~ span:has(~ span.a:first-of-type) span:has(> div.big-one[rel|="" i] > span.big-one.big-one):only-child) div, section.big-one > section[rel*="Zed"] span:empty
+A
+Q ins#n4, div span.big-one.c
+A
+Q section.b > section
+A
+Q section:nth-child(2n+1 of ins)
+A
+Q .c *:has(+ span[id^="x-y"]:is(span, ins q:only-child:empty > q[title$="x-y" i]) ~ ins)
+A
+Q span:has(> * ~ span:last-child section) + .b ~ span.b, .a
+A 23 30 35 37 38 40 41 43 44
+Q :where(q:is(q.b, *[id|="x-y"])[class|="Zed" i] > div:nth-last-of-type(-2n+5), [title]), q:nth-last-of-type(-2n+5)
+A 9 10 12 14 16 17 18 20 22 23 24 25 27 29 34 42 43 45
+Q div > q div
+A
+Q ins ~ span, :where(.a > [title|="x-y"])
+A 41
+Q section + section ~ div[class$="x-y" i]
+A
+Q :nth-child(-2n+5 of span:nth-child(+2n of ins, ins.b ~ section + section.c#n1))
+A
+Q q.a q:where(:nth-child(2) div):empty ~ :has(+ [class])
+A
+Q q.c
+A 17
+Q *:empty, q.big-one
+A 1 4 8 9 11 13 14 15 18 19 21 23 24 25 26 27 28 32 33 34 36 37 38 40 43 44
+Q ins, span:last-of-type:not(section:has(q#n2) + :only-child)
+A 3 7 13 18 19 24 27 28 29 30 35 37 40 41 42 44
+Q .c + div:nth-of-type(2n+1) + section:has(ins):nth-of-type(-n+2), ins + div:nth-last-of-type(even)
+A
+Q q, :has(~ ins[class~="x y" i] + div:nth-last-child(odd)#n3) > ins *:nth-child(odd of ins.b)
+A 8 9 14 16 17 22 25 33 34 45
+Q section:has(q)#n4
+A
+Q span[rel="xyz" i], div:nth-last-child(3n - 1) q:last-child section:last-of-type:not(ins:nth-child(-2n+5 of :nth-last-of-type(odd))[title^="x y"] + q:nth-child(+2n of ins.big-one + div#n4):nth-child(2 of q, section span:only-child))
+A
+Q q, .big-one
+A 3 5 8 9 10 11 14 16 17 22 23 24 25 26 27 33 34 37 38 45
+H <!DOCTYPE html><body><ins></ins><div class="b" rel="x y"><q class="c b"><section id="n2" title="x-y"></section>word<span class="a" id="n1">word<section><span title="xyz" rel="xyz"></span></section></span></q><q class="a c" title="xyz"><q class="big-one c"><section class="c a"></section><ins class="big-one" id="n3" title="Zed"></ins><q title="xyz"><section class="b big-one" id="n2"></section><div class="b c"></div></q><section class="b" title=""></section></q><span class="c" title="x"><div class="c big-one" rel="x y">word</div><span class="a" title="Zed" rel="x"></span><!--note--><div class="c a"><div></div><q class="big-one b"></q></div></span>word<div title="Zed"><div class="c" id="n3"></div><section id="n2"><ins class="b a"></ins>word<q title="" rel=""></q></section><span class="big-one b"></span>word</div><span><q><q class="b a"></q></q><ins class="big-one"><div title="" rel="Zed"></div><section title="Zed" rel="x-y"></section></ins></span></q><div class="a"><section><section><!--note--></section></section></div></div>word
+Q #n4 + *, ins
+A 3 13 27 33
+Q div[id] > div
+A
+Q *[title*="Zed" i], *:nth-child(odd of *[title^="x-y" i] *:not(section ins, section.b) q:is(div > ins.big-one, ins.b ~ section[id*="x y"] > span[rel*="Zed" i].c), span)
+A 7 9 13 18 20 24 29 35
+Q span[id]
+A 7
+Q span
+A 7 9 18 20 29 30
+Q q:has(> ins[rel^="xyz"] > .b :first-of-type):only-of-type
+A
+Q ins *#n3 > section:nth-last-child(3), span
+A 7 9 18 20 29 30
+Q ins.c
+A
+Q div, q:nth-child(even of span[title], * :only-of-type > section):has(~ [id$="x-y" i] + section q) ~ section:has(> span > section:has(> q[id|="xyz"])#n2 div)
+A 4 16 19 21 22 24 25 34 36
+Q *:has(+ *) q:not(ins[id^="x-y"][class$="x" i]) div
+A 16
+Q q[id~="xyz"].big-one, div:nth-child(-n+2 of ins:has(+ .c ~ ins):nth-child(-2n+5 of .a))
+A
+Q q.c:nth-child(even of section ~ span:has(*:nth-last-child(2) > ins):only-child) ~ q:nth-of-type(-2n+5)
+A
+Q .b
+A 4 5 15 16 17 23 27 29 32
+Q ins:nth-child(-2n+5 of #n3 *:has(+ *))
+A
+Q div + q ins:nth-of-type(+2n), * + q
+A 10 14 23 28
+Q span#n1 ~ * > :nth-child(2 of ins + div span:nth-of-type(3), section)
+A
+Q #n3 [title^="x"]
+A
+Q * + *:has(+ span.b > *[id^="x y"].big-one), .big-one + span ~ *:where(section:has(~ ins.big-one#n3 + ins.c + span):nth-child(odd of div[id="xyz" i]) > div.a + q, span.c:first-child):nth-of-type(-2n+5)
+A
+Q section
+A 6 8 12 15 17 26 35 37 38
+Q span:nth-child(-n+2 of #n3), div:has(~ q) > ins
+A
+Q div > :nth-last-of-type(+2n) + q:is(:nth-child(2n+1 of section:first-child, q ~ .b + div[title]) > *.a, * div .a):has(+ span ins)
+A
+Q *[class="x-y"] *:not(span.a > ins)#n2
+A
+H <!DOCTYPE html><body><span class="b a" title="x">word<div id="n2" title="" rel=""><ins><ins class="big-one a" title="xyz"><span class="c big-one"></span></ins></ins></div></span>
+Q div:nth-of-type(-n+2) ~ ins
+A
+Q *#n3 > q#n2:where(*, :nth-child(2n+1 of span#n3 + :last-child) + div)
+A
+Q section.b [class$="Zed"]
+A
+Q q:nth-of-type(even)#n4
+A
+Q ins
+A 5 6
+Q q:nth-last-of-type(3)
+A
+Q *:nth-child(odd of #n2) + *
+A
+Q [id*="Zed"] ~ *:nth-last-child(n).c
+A
+Q #n4
+A
+Q section, div + *.b:nth-last-of-type(+2n)
+A
+Q :nth-last-of-type(+2n)
+A
+Q div + section[class*="x" i]:is(q)
+A
+Q section.b
+A
+Q span[class|="x"]
+A
+Q section.a ~ ins
+A
+Q span:where(ins#n3):nth-child(n)
+A
+Q section[id|="xyz"][title$="x-y" i], section
+A
+Q ins:nth-child(3n - 1 of span#n4:first-child ~ *:nth-child(-n+2 of q:nth-last-of-type(3) + q ~ q[rel="x"]):nth-of-type(2), ins:not(*.big-one#n2 ~ :nth-of-type(2), *#n2 + *:first-of-type.c > ins.c.b)) > section + :first-of-type, section#n4:where(span)
+A
+Q .big-one, div#n4 ins
+A 6 7
+Q div:only-child, q + *
+A 4
+Q .b + div.big-one, :is(div:has(*.big-one ~ ins))
+A
+Q *[rel*="xyz"]#n1 div ~ *:has(+ span.big-one ~ span:nth-child(n of q#n1 > div))
+A
+Q :has(ins:nth-last-of-type(+2n) + section:nth-last-of-type(-n+2):where(q[rel="x-y" i].b) + ins)
+A
+H <!DOCTYPE html><body><ins class="b big-one"><div class="b a" id="n3">word<span title=""><div class="c a" id="n2" rel="x-y"></div></span></div><q class="c"><!--note--><div class="big-one a" title="Zed"><div class="a b"><span title="Zed" rel="x"></span></div></div><span><section id="n3"><ins title="x-y"></ins><!--note--><q class="a" id="n1" title="x y"></q></section><ins rel="xyz"><q class="c" id="n2" rel="x-y"></q></ins><ins class="a b">word<!--note--><q></q></ins><ins class="b"></ins></span><div class="a"><span rel="Zed"></span><q class="c"><span class="big-one" rel="Zed"></span><section></section><section title="x-y"></section></q></div></q><span><div class="big-one"><div id="n2"></div><ins class="a c" title="x y"><!--note--><q id="n2" title="x"></q><!--note--></ins></div><div class="b" title="x y"><q class="a" title="x"><section class="b"></section><section></section></q>word<div id="n1"><div rel=""></div></div><q class="c big-one"><section></section></q></div>word<span></span></span></ins><section id="n3"><section class="a c"></section><q class="b"><span class="c" rel=""><ins class="c" id="n1"></ins><div><section title="" rel="xyz"></section></div>word<span class="c" title="xyz"><div></div><div></div></span><ins>word</ins></span><span class="b" id="n1"><section class="c"><span class="a"></span>word<q class="b"></q></section></span><ins class="a">word<ins class="b" id="n2"></ins><span title="Zed"></span></ins><span class="c" title="Zed"><!--note--><q class="big-one b" id="n4" rel="Zed"><q class="b a" title="xyz"></q></q><q id="n1" title="xyz"><div class="c big-one" id="n3" title="Zed"></div><div class="b a"></div></q></span></q><span id="n4" rel="x-y"><span rel="x y"><q><section class="big-one" rel="Zed"></section><ins class="big-one a" rel=""></ins><div class="c" title="Zed"></div></q><ins class="big-one"><span title="x"></span><q rel="x y"></q><section></section></ins><!--note--><span class="a b"><!--note--><div class="a" title="x-y"></div></span></span><section class="a b" rel="xyz"><ins><q class="c big-one" title=""></q><section class="c"></section><section title="x y"></section></ins></section><q class="a" rel="Zed"><div id="n2" title="x" rel="x"><section id="n1"></section><ins id="n3"></ins><span class="c b"></span></div><div class="c" rel="Zed"><div class="b"></div><div rel="xyz"></div></div></q><ins id="n1" title="x-y" rel="xyz"><ins class="big-one b" id="n1"><span class="b"></span><ins></ins><section class="c" id="n1"></section></ins><!--note--><span><section title=""></section><span class="a" id="n4"></span></span></ins></span><span class="big-one c" id="n4"><span><section class="a"><span title=""></span><span class="a"></span><div class="a" title="x"></div></section></span><span class="b big-one" id="n4"><q class="c"><span title="x"></span></q></span><section class="c"><span><span class="a b" title="x"></span></span><div class="b" title=""><section rel="x"></section><q class="b" title="x y"></q></div></section><!--note--></span><div class="a c" title="x-y" rel="xyz"><!--note--></div></section><div class="c big-one"><!--note--></div>
+Q q:has(span)[class$="x"] + section[title]
+A
+Q span:nth-last-of-type(-n+2):nth-child(2n+1 of q[class^="xyz"][id~=""])
+A
+Q ins, ins ~ q:first-of-type
+A 3 13 14 15 17 19 29 44 50 55 56 68 70 77 84 89 90 92
+Q .big-one, section[id$="xyz"].big-one > section[class^="x y"] + q
+A 3 8 23 27 37 59 62 67 68 70 78 90 97 103 113
+Q q[id="x y"]:has(+ *.c + div[rel~="x y"])
+A
+Q div:where(div) > span
+A 5 10 21 85
+Q section.big-one, ins#n1
+A 44 67 89 90
+Q ins:has(~ section :nth-child(3n - 1))
+A 3
+Q q:nth-child(3 of span)
+A
+Q div.big-one[id]
+A 62
+Q div:nth-child(3n - 1 of *:has(span#n2 ~ q):only-of-type > span, span).b + q:only-child
+A
+Q span > q:has(> * ~ ins + :only-child)
+A
+Q span > #n4
+A 59 96 103
+Q ins, div ins:nth-child(2 of section:last-child) > :nth-child(3n - 1 of ins[rel^="x y" i] > section:nth-child(2n+1 of *:nth-of-type(+2n) > q [class="x y" i], * ins ~ span[class|="x"]), q ~ div:nth-last-of-type(-n+2) > span[id^="Zed"])
+A 3 13 15 17 19 29 44 50 55 56 68 70 77 84 89 90 92
+Q *.a
+A 4 6 8 9 14 17 20 29 32 41 53 55 60 63 68 74 75 76 81 96 99 101 102 108 112
+Q q[id*="x"]
+A
+Q q ~ q:first-of-type + ins[id*="x y"]
+A
+Q #n3
+A 4 12 40 62 84
+Q div.big-one, div[title="xyz" i]:last-child > *.c:nth-last-of-type(2) ~ section:nth-child(2 of ins > q span.a:nth-of-type(3))
+A 8 27 62 113
+Q span
+A 5 10 11 21 23 26 39 43 47 51 53 57 58 64 65 71 74 85 91 94 96 97 98 100 101 103 105 107 108
+Q section ~ span
+A 64 85 96 97
+Q * ~ *:has(~ *.big-one[rel] > * > ins.c)
+A
+Q span[rel$="xyz" i]:empty > *:nth-child(even of section:nth-last-child(3n - 1) ~ span#n1.c ~ *:nth-child(-n+2 of *[id^="Zed"]))#n2
+A
+Q .b > section:where(div span:nth-child(3 of .c > section) > ins)
+A
+Q div, ins:is(q.big-one > ins, ins > section.b ~ q) > *:has(~ section :empty)
+A 4 6 8 9 20 27 28 31 35 36 45 48 49 62 63 69 75 82 86 87 88 102 109 112 113
+H <!DOCTYPE html><body><span rel="x-y"><ins><q class="c" id="n1"></q><div class="big-one" rel=""><ins class="big-one">word<ins title="xyz"></ins></ins></div><div title="x" rel="x"><section class="c"></section><div title="xyz">word<section></section>word</div><section title="x y" rel="Zed"><q class="big-one" id="n3" title="x-y"></q></section><span class="c"></span><!--note--></div><section title="xyz"><section class="a b"></section><!--note-->word</section></ins></span><!--note--><q><div class="c a" id="n2" title="Zed"><!--note--><div class="c"><!--note--><span class="c b"></span><section class="c big-one" id="n3" title="x y"><q id="n3" title="" rel=""></q></section><div><div class="c big-one" title="xyz" rel=""></div><section class="b a" title="x y"></section><q title="x-y" rel="Zed"></q></div></div><span title="x" rel="x y"><div class="c big-one"><!--note--><ins></ins><span title="x"></span></div></span><span class="b" title="x y"><q></q><!--note--><q class="big-one a"><section class="big-one b"></section><span class="big-one a"></span><section class="a" rel="x-y"></section></q></span><q><!--note--></q></div></q>
+Q section:nth-last-of-type(-n+2)[class="xyz" i] ~ q:nth-child(n of span.a)
+A
+Q section:has(> ins[rel=""]) section:last-child
+A
+Q .b ~ q
+A 27 38
+Q ins[title~="x"] ~ span:last-of-type section
+A
+Q q ~ q.a
+A 34
+Q section[title~="x"]
+A 13 22 26
+Q ins
+A 4 7 8 30
+Q span, ins:has(section)
+A 3 4 15 21 28 31 32 36
+Q span:not([title^="Zed" i] div:not(ins.a q.big-one, q):nth-child(odd of div:nth-last-child(odd)#n4 + div.big-one.c))
+A 3 15 21 28 31 32 36
+Q div
+A 6 9 11 19 20 24 25 29
+Q :is(ins:nth-child(3):nth-child(-n+2 of q))
+A
+Q section > :where(div:nth-child(n of section:first-of-type[id="" i], div) > div, *:where(:nth-last-child(2), ins.c#n1 ~ section .a))
+A
+Q ins.b + section:nth-last-child(2)
+A
+Q :nth-child(n) + ins
+A
+Q section
+A 10 12 13 16 17 22 26 35 37
+Q q[rel]#n4 span[class*="xyz"].a
+A
+Q * + #n3
+A 22
+Q *:nth-child(3n - 1 of *)
+A 2 6 11 18 22 26 28 31 34 36
+Q section
+A 10 12 13 16 17 22 26 35 37
+Q * ~ .b, ins#n3
+A 26 32
+Q span + ins
+A
+Q *:has(span.b:is(q, q.a) ~ div#n2 ~ q[rel=""][class|="x"])
+A
+Q span *:nth-last-of-type(3n - 1) ~ q:nth-child(-2n+5 of section:nth-child(3) + *.big-one[class] q, *[class*="x y"])
+A
+Q section + span
+A 15 36
+H <!DOCTYPE html><body><span class="big-one"></span><q class="b" id="n4" title="xyz"><span class="c b"><span id="n3" rel="Zed"><section class="big-one c"></section><div class="b">word</div><ins id="n4" title="x y"><section></section></ins></span><section class="big-one b" id="n4"><ins class="b" title="" rel="x y"><div class="a b" rel="xyz"></div><ins></ins>word</ins><div><div class="a"></div></div></section></span><ins class="big-one b"><div title=""><span class="c b" id="n2"><div class="c" id="n4"></div></span><span title="x y"><span class="b big-one" id="n4" title="x y" rel=""></span><section></section><div></div></span>word<q class="b big-one"><ins class="a b" rel=""></ins><ins></ins></q></div><ins class="a"></ins><section id="n2" title="x-y"><div id="n4"><ins class="b" title="x"></ins><section id="n2" title="x y"></section><ins class="big-one"></ins></div>word</section><span rel=""><div class="a" id="n3" title="Zed"><section class="c big-one"></section><div class="big-one a" rel=""></div></div>word<span class="c a" id="n4" rel="Zed"><!--note-->word<q class="c a" title="Zed"></q></span><div><section rel="xyz"></section></div></span></ins></q><section rel="Zed">word<div><span><section><!--note--></section>word<span class="a big-one"><span class="big-one c" title="x y"></span><div class="b big-one"></div></span><div class="a b" title="Zed"><div></div></div></span><span id="n2" rel=""></span></div></section><ins class="a"></ins><div class="a b"><q><span title=""></span>word<q class="b a" id="n3" title=""><section class="b" id="n1" rel="x-y"><ins title="x"></ins><q class="c"></q><ins id="n2"></ins></section><div><q></q><!--note--></div><section><div id="n4" title="x"></div><ins class="a big-one" title="xyz"></ins></section><ins class="c" id="n3" title="x y" rel="x"><div rel="x-y"></div><q title="" rel=""></q><div class="c b"></div></ins><ins class="big-one a" id="n3" title="x"><section class="b"></section><ins></ins><section class="big-one"></section></ins></q><q class="b"><ins class="b big-one"><!--note--><!--note--><ins class="b big-one" rel="Zed"></ins></ins><div></div>word<span class="b c" id="n4"></span></q></q></div>
+Q section + span:nth-child(n of ins:not(.c + q ~ ins[rel~="xyz"]:only-of-type) + span:not(* ins.a).a):nth-last-child(3n - 1), [title|="x"] ~ .b ~ *:first-of-type
+A
+Q :nth-child(2n+1 of section q:has(+ [rel*="xyz"])#n3, section:has(ins[class="xyz"]) + q) span ~ :first-child
+A
+Q ins, :empty ~ ins:has(*:where(*.b[title|="" i] ~ *))
+A 9 12 14 17 26 27 28 31 33 52 58 60 65 66 70 72 75 76
+Q div:nth-child(3n - 1 of q:empty [rel="" i] + div.a.b, q[rel^="Zed"]) > [class^="x y" i]
+A
+Q div[title^="xyz" i]
+A
+Q div
+A 8 13 15 16 18 20 24 30 35 37 40 43 48 49 50 53 61 64 67 69 77
+Q span[id$="x-y"] > div:first-child#n1
+A
+Q ins div
+A 13 18 20 24 30 35 37 40 67 69
+Q span:not(section > section + *[rel~="xyz"], q + [rel^="xyz"])
+A 3 5 6 19 21 22 34 38 44 46 47 51 55 78
+Q :first-of-type ~ ins.b, :last-child > div:has(~ q.big-one + ins:nth-last-child(n) > *)[title~="xyz" i]
+A 17
+Q *[title|="xyz"] ~ *, span
+A 3 5 6 19 21 22 34 38 42 44 46 47 51 52 53 55 78
+Q span[id|="x y" i]:nth-of-type(2n+1)
+A
+Q div.b section > span
+A
+Q ins:only-child, div#n3
+A 35 76
+Q div section[title="x"]
+A
+Q q:nth-child(3 of q:has(*)):nth-child(3n - 1 of q:last-child > ins + *[rel^="Zed"]) ~ #n2 q:only-of-type
+A
+Q * + ins
+A 9 14 17 27 28 33 52 60 65 66 70 72
+Q *:where(ins *:only-child:nth-last-of-type(odd) ~ #n4), span#n1 ~ div:nth-of-type(-2n+5) > q#n2:empty
+A
+Q [class~="xyz" i], section.big-one ~ * ~ div
+A
+Q ins[id*="x" i]
+A
+Q div:nth-last-of-type(2n+1), q + *
+A 8 13 15 16 18 20 24 30 37 40 42 43 48 49 50 53 60 61 64 69 74 77
+Q span[title*="x"] ~ q:last-child
+A 25
+H <!DOCTYPE html><body><span class="c b"><ins class="c a" title="Zed"><span class="a big-one" title="x-y"><ins title="x"><div id="n4" rel="x"></div><div></div></ins><!--note--><q class="c"><ins rel="x-y"></ins><ins></ins><ins id="n4"></ins></q><span rel="Zed"><q title=""></q><ins></ins></span><div title="x"><div id="n4" title="x"></div><!--note--></div></span><q class="a c"><section title="Zed"><section class="big-one" rel="x-y"></section><div class="c a"></div><!--note--></section>word<span title="x-y" rel="x y"><section class="b big-one" title="x"></section></span></q><span class="big-one"></span><q><q class="c" id="n3" title="x"><section></section></q><div class="a" rel="Zed"><span class="b c" title="x y" rel="x y"></span><q title="" rel="x"></q>word</div></q></ins><span id="n1">word<q title="xyz" rel="x"><q class="b c"><section></section><ins class="a c" id="n3"></ins></q></q><section class="big-one c" id="n3" rel=""><!--note--><section><span title="Zed"></span><div class="b big-one" id="n3" rel="xyz"></div></section></section></span><section rel="x-y"><ins title="xyz"></ins><span id="n4"><div title="x-y"><section class="c"></section><!--note--></div><q id="n1"></q><ins><span></span><!--note--><div></div></ins><q id="n1"><span class="a b"></span><div class="big-one c"></div></q><div class="b a"><section class="a big-one"></section><div></div>word</div></span><div class="c" id="n3" rel="Zed"><section class="big-one"><section class="c" id="n2" title="x"></section>word<section></section></section><div id="n1"></div></div></section><q><div class="a"><q class="b big-one" id="n3" title="Zed"><div id="n4"></div><ins></ins></q><!--note--></div><section title="x y"><ins><!--note--><span class="a c" rel=""></span></ins>word<q class="b"><span rel=""></span><span id="n4" title="x-y"></span><span class="a" title=""></span></q><section class="c big-one"><section class="b" id="n3"></section></section></section>word<div><q rel="x-y"><div class="b c"></div><q title="Zed" rel="x y"></q><div class="a c" title="xyz" rel="xyz"></div></q><!--note--><section class="big-one" id="n2"><q title=""></q></section>word</div></q><ins rel="x"><section class="c"><q class="c b" title=""><q title=""></q><section title="Zed"></section></q><span class="big-one b" id="n4"><section></section><q id="n4"></q></span><ins id="n3"></ins></section><div class="c" title=""><span title=""><section class="b a"></section></span><section rel="x y"><section class="a b"></section><section title="x y"></section>word</section></div><span title="Zed"><div class="c" id="n4"></div><span></span><div class="a"><div rel="Zed"></div></div><ins class="c b"><q class="a"></q></ins><section class="b"></section></span></ins></span><q id="n4" title="x-y"><section class="big-one" title="x"><section title="Zed"><q><div id="n4" title="x y"></div><div title=""></div><span id="n1"></span></q><q id="n3" title="x y"><section class="a c" id="n1"></section></q><section class="big-one"><section class="b" id="n3"></section><div class="b a" title="x"></div><div></div></section><q class="c big-one"><ins class="a" title="x" rel="Zed"></ins></q><!--note--></section><section id="n3"><q id="n3" title=""></q><span class="big-one" rel="x y"><div></div><!--note--></span><div></div><section class="b" id="n2"></section><div class="a c"></div></section></section><span class="b a"><span class="b"></span><div class="b c"><span rel="x-y">word<section class="c b"></section></span><section class="c big-one" rel="x"></section><ins title="x y"><q class="a"></q><section class="c b" title="Zed"></section></ins><span class="a" id="n3"><span></span><ins class="b" rel="x"></ins></span></div><div class="big-one"><div><span class="big-one a" id="n4"></span></div></div><span class="b"><span></span><span id="n2" title="Zed"><span id="n3"></span><!--note--></span><ins id="n1"><q></q><ins id="n1" title="x-y"></ins></ins><q><span></span><ins rel="x y"></ins><ins class="b"></ins></q></span></span><span title="x-y"><q rel="xyz"><!--note--><section title="x" rel="x-y"><!--note--></section></q></span><section class="b"></section><section title="x y"></section></q>
+Q *:nth-of-type(-2n+5) ~ section
+A 36 40 58 65 72 79 85 93 95 103 113 119 124 131 134 155 156
+Q ins > q.big-one + section, [title*="Zed"]
+A 4 19 38 62 77 85 96 106 134 143
+Q span.c.big-one > *.a[rel~="x" i]
+A
+Q div:has(~ section:nth-last-of-type(3n - 1)[class*="x-y"] + ins) ~ span#n1 div, div > *.big-one:has(> ins:nth-last-of-type(2) + *:nth-child(2n+1)[class*="x-y"])
+A
+Q [title$="x" i]
+A 6 16 17 23 26 57 105 115 118 154
+Q section > div:nth-child(n of section > [id]), *[rel$="x-y" i][rel] q:nth-child(-n+2 of span)
+A 39 55
+Q ins.c > .a
+A 5 18 102
+Q section
+A 19 20 23 27 34 36 37 40 44 53 56 57 58 65 72 73 79 82 85 87 92 93 94 95 103 105 106 112 113 114 119 124 130 131 134 154 155 156
+Q ins:empty:nth-child(even of ins.big-one)
+A
+Q [id], span:first-child:nth-child(2n+1 of q)
+A 7 12 17 26 31 35 36 39 42 45 49 55 57 59 62 63 70 73 79 86 88 89 97 104 108 110 111 112 114 119 120 124 135 140 143 144 145 147
+Q q ~ section
+A 36 72 79 85 113 124 134
+Q q > section.a, q.b[title^="Zed"] > ins.big-one + span
+A 112
+Q section, [rel$="x"]
+A 7 19 20 23 27 30 32 34 36 37 40 44 53 56 57 58 65 72 73 79 81 82 85 87 92 93 94 95 103 105 106 112 113 114 119 124 130 131 134 137 154 155 156
+Q * div:nth-last-child(2) > ins, div
+A 7 8 16 17 21 28 39 43 48 51 52 54 55 59 61 63 74 76 78 90 97 99 100 108 109 115 116 122 123 125 128 138 139
+Q ins, q.c.big-one > ins
+A 4 6 10 11 12 15 35 41 46 64 66 81 89 101 118 132 137 145 147 150 151
+Q section:has(+ *[class|="x y" i]:has(~ .a)) ~ section:nth-of-type(-2n+5)
+A
+Q section ~ ins[class$="x y"]
+A
+Q span, .big-one
+A 3 5 13 20 22 23 24 29 31 36 38 39 42 47 50 51 53 56 62 67 69 70 71 72 79 86 91 96 98 105 110 113 117 121 126 127 129 131 135 136 138 140 141 142 143 144 149 152
+Q div[title~="x"], ins:where(q + ins, span):has(> div + #n1)
+A 16 17 108 115
+Q section[rel*="x-y"] section *:only-of-type
+A
+Q q#n2[id="Zed" i] + ins#n3
+A
+Q ins[rel*="x-y"][title="x"] span#n4, * + section
+A 36 40 58 65 72 79 85 93 95 103 113 119 124 131 134 155 156
+Q [class~="Zed"], section ~ section ~ section:nth-child(even of .a)
+A
+Q span section
+A 19 20 23 27 34 36 37 40 44 53 56 57 58 65 72 73 79 82 85 87 92 93 94 95 103 130 131 134 154
+H <!DOCTYPE html><body><div id="n2"><span class="big-one a" title="xyz"><div id="n3"><section class="a c" title="x y"><q class="big-one" title="x"></q><q rel="x"></q><section class="a big-one"></section></section></div><span></span></span></div>
+Q div
+A 3 5
+Q ins#n1 ~ span :has(~ #n3 > section:nth-of-type(2n+1))
+A
+Q *:has(*) ~ .c span
+A
+Q q.big-one
+A 7
+Q ins.big-one:nth-child(n of ins.big-one:nth-child(3n - 1 of div.big-one div.a)) ~ q
+A
+Q section:has(+ .a > div:first-child) > div:is(div *:has(> span > span.b.big-one), [title$="x" i])
+A
+Q section + span:nth-of-type(2)
+A
+Q ins ins, span
+A 4 10
+Q section ~ section.b#n4
+A
+Q ins
+A
+Q section
+A 6 9
+Q span:nth-child(+2n of section:has(~ * ins ~ *#n1).a, q.big-one:where(div[class$="xyz"]))
+A
+Q div[rel^="x"] + * + q#n2, span#n1
+A
+Q *[title], ins[class^="x" i] ~ span:nth-child(+2n)
+A 4 6 7
+Q * ~ span div:has(ins)[rel~=""]
+A
+Q q
+A 7 8
+Q div.big-one
+A
+Q section
+A 6 9
+Q .big-one
+A 4 7 9
+Q section
+A 6 9
+Q section[rel="Zed"].b
+A
+Q q
+A 7 8
+H <!DOCTYPE html><body><span title="x-y"><q id="n3"></q><span title="x-y"><span title="Zed"><q class="b c" title="x-y"><div></div></q></span><span class="c b" title="xyz"><span class="a"><div class="big-one" id="n4" rel=""></div><section class="c b" title="x y"></section></span></span><!--note--><q>word<span></span>word</q></span><q title=""></q><span class="big-one c" id="n3" title="x-y"><q title="x y"><section class="b" id="n4"></section><ins class="b a" title="x-y"><ins class="a" title="xyz"></ins></ins><q rel=""><ins rel=""></ins></q><ins><ins class="c" id="n3" rel="x y"></ins><ins id="n2"></ins></ins></q></span><section id="n3"></section></span><section class="a c" id="n1">word<q class="b a" title="x y"><!--note--><ins></ins><div><ins id="n3" rel="Zed"><ins></ins></ins><q class="b"></q><span title="xyz"></span>word<!--note--></div><ins class="b c"><q><div id="n1"></div></q><span class="b a"><div></div></span>word</ins><div class="b a" id="n1" title="x" rel="x y"><ins class="b a"><span class="big-one" title="x"></span><ins></ins></ins><span title="xyz"><section class="a" title="x"></section>word</span><section><div></div></section><span class="big-one" id="n4" title="x-y"><!--note--></span></div></q><span class="c b" id="n2" title="x-y"><ins><span class="c"><ins></ins><q></q></span><q rel="x"><!--note-->word</q></ins><section class="c"><span class="a big-one" rel="xyz"><span class="c b"></span><div id="n4"></div><q class="b c"></q></span><div></div><section class="c" title="x"><ins rel="x y"></ins><section title="" rel="x y"></section><span></span></section><section><section></section></section></section></span><span class="c b"><div id="n1"><ins class="a big-one"><ins></ins></ins></div></span><ins title="xyz"><q rel="">word<ins><section rel="x-y"></section><ins class="c a" id="n2"></ins></ins></q><ins class="big-one b"><!--note--><q class="c" title="x-y"><q rel=""></q><!--note-->word</q></ins><!--note--><span class="c" title="xyz"></span><ins class="big-one b" id="n1"><ins class="b c"><ins class="c a"></ins>word<span class="b" title="x-y" rel="xyz"></span></ins><span class="a c" rel="x y"><ins title="xyz" rel=""></ins>word</span><ins rel="x"></ins><span class="c" title="x" rel="x-y"><span id="n3" title="x-y"></span></span></ins></ins></section>word<q class="a" rel="x-y"><section><div><div class="c"><q class="b a" title="Zed"></q></div><ins><div class="c big-one"></div></ins><section class="b c" title="xyz"><q></q><q rel="x-y"></q></section></div><div><span class="b"></span>word<!--note--></div><span id="n1"><section><q class="c a"></q><span class="a big-one" id="n4"></span><ins class="big-one"></ins></section><span class="a big-one" rel="Zed"><section></section></span></span><span class="a"></span><div id="n3"><ins></ins><q title=""><ins id="n2" rel="x-y"></ins></q><div id="n2"><div class="big-one a"></div></div></div></section><q title="xyz">word<div class="a b"><q class="a big-one" id="n2"><span class="big-one"></span><span class="b" id="n2"></span><q></q></q><section>word<ins rel="x"></ins></section><section class="b" rel=""><section class="big-one c" rel=""></section><section id="n4" title="x" rel=""></section></section><div class="big-one"><div class="c" rel="Zed"></div>word<!--note--></div></div><span class="big-one"><section id="n4"><!--note--></section><q class="b" title=""></q><span rel="x"><q class="big-one" title="x"></q></span><span title="xyz"><ins class="c a" id="n4"></ins></span><q id="n2" title="x y" rel="x y"><span title="" rel="x-y"></span></q></span><section title="x-y"><div title="x" rel="x">word</div><div id="n1" title="x" rel="x"><q class="big-one c"></q><q class="big-one b" id="n4"></q></div></section><div title="x-y"></div></q>word</q><q class="b"><section><ins class="b" title="Zed"><section class="c big-one"><span></span><ins></ins></section>word<div class="b"><span></span><section title="Zed"></section></div><!--note--></ins><section><ins id="n2" rel="Zed"></ins></section></section>word</q>
+Q section:nth-last-of-type(n)
+A 12 18 26 27 45 46 55 61 63 65 66 74 90 96 102 107 121 123 124 125 129 137 144 146 151 152
+Q span, q.a
+A 3 5 6 9 10 14 16 28 34 38 42 44 48 49 51 56 57 64 67 79 83 84 87 88 89 93 100 101 103 104 106 108 117 118 119 128 131 133 136 147 150
+Q section[class~="x y" i]
+A
+Q span:has(ins:nth-last-of-type(-n+2)) + [id]
+A 26 27 135
+Q ins[rel*="x" i]:has(~ q:nth-child(even)) ~ div.c, .b > section:is(span:is(.c + div), section)
+A 46 55 121 123 124 125 144 146 151
+Q q:nth-child(2 of q *:nth-child(2), * > div[class*="Zed" i])
+A
+Q [class] ~ div
+A 40 58 60 109 126 142 149
+Q div:nth-child(-n+2)
+A 8 11 30 37 39 47 58 60 68 91 92 95 99 114 116 127 138 139 149
+Q q, [id|="x y"] + :last-child div
+A 4 7 13 15 17 21 28 33 36 53 54 59 72 77 78 89 93 97 98 103 111 115 117 120 130 132 135 140 141 143
+Q ins:has(+ *.b + q[id])[class]
+A
+Q *:nth-child(n of *:nth-last-of-type(2n+1) + section[rel="xyz"] q) span:nth-last-child(even), section
+A 12 18 26 27 45 46 55 61 63 65 66 74 90 96 102 107 121 123 124 125 129 137 144 146 151 152
+Q ins:nth-last-of-type(-n+2):nth-of-type(odd), span:last-of-type ~ q
+A 13 19 20 22 24 29 31 32 41 43 50 52 54 59 62 69 70 71 73 75 76 81 82 85 89 94 105 110 112 120 122 134 135 143 145 148 153
+Q q[title^="x-y" i][title$="x-y"], q[id~="Zed"] > q
+A 7 77
+Q div.big-one span, span
+A 3 5 6 9 10 14 16 34 38 42 44 48 49 51 56 57 64 67 79 83 84 87 88 100 101 104 106 108 118 119 128 131 133 136 147 150
+Q div q:last-child
+A 93 98 120 141
+Q ins:nth-child(-n+2).b, #n1
+A 19 27 37 40 41 68 76 80 81 101 139 145
+Q span#n4:only-child, q#n3 ~ section:is(.c > span:first-child + .c, * section[id$="x" i] > [rel^="Zed"])
+A
+Q span:nth-child(-n+2 of q)
+A
+Q q.b.a, :empty
+A 1 4 8 11 12 14 15 18 20 22 24 25 26 28 29 32 33 34 37 39 42 43 45 47 48 52 53 57 58 59 60 62 63 64 66 70 74 75 78 79 82 83 85 86 88 93 95 97 98 100 103 104 105 107 108 110 112 114 118 119 120 122 124 125 127 129 130 132 134 136 140 141 142 147 148 150 151 153
+Q section > *:where(div), q[class$="x y"]
+A 47 60 91 99 109 138 139
+Q ins:nth-child(2n+1):has(> q#n4) > div
+A
+Q div ~ section.big-one[id] > span[class~="" i][id]
+A
+Q *:empty ~ q:has(> * > *.a)
+A
+Q span, ins[rel$="xyz"] ins#n2[id|="x y"]
+A 3 5 6 9 10 14 16 34 38 42 44 48 49 51 56 57 64 67 79 83 84 87 88 100 101 104 106 108 118 119 128 131 133 136 147 150
+H <!DOCTYPE html><body>
+Q q > *#n4.c
+A
+Q span
+A
+Q ins
+A
+Q div[title|="x y"] > div
+A
+Q q[id*="x"], q[class|="x"].big-one
+A
+Q span .a
+A
+Q q.a
+A
+Q span:nth-child(3n - 1)
+A
+Q ins.big-one.big-one section:first-of-type *:last-child, q:where(section:only-of-type:has(~ div) * div#n2, ins:nth-child(odd of q:nth-of-type(2)) ~ *:nth-last-child(even))
+A
+Q div:last-of-type.big-one
+A
+Q ins.a q:only-child, :nth-child(-2n+5 of div:only-of-type ~ section *.big-one)
+A
+Q section:nth-child(-2n+5)
+A
+Q :nth-last-child(-n+2) div:has(#n1 span[rel~="" i])
+A
+Q span:where(div:has(~ *.big-one [class^="x"])) ~ ins:only-of-type, *:is(div, ins > div > .big-one) section + *[rel^="x"]#n4
+A
+Q span:nth-last-child(odd), q[rel^="x y" i]
+A
+Q div, * + *:nth-child(-n+2 of section:nth-child(2 of span + q:first-child, div[id^="x"]:nth-of-type(3) section > section[title~="Zed"])):has(*) ~ [rel*="x-y" i]
+A
+Q div
+A
+Q div > q, ins + ins
+A
+Q div:nth-child(even) ~ :nth-child(3), div:only-of-type
+A
+Q *.big-one
+A
+H <!DOCTYPE html><body><ins title="x y"><ins class="a" rel="x"><ins title=""><span><span class="a"></span><!--note--></span><ins class="a big-one" title="x"><q class="b" id="n3" rel="Zed"></q><q class="a"></q></ins></ins><div class="a b" title="x-y"><ins title="x"><q title="Zed"></q></ins>word</div></ins><section rel="xyz"></section><div title="x y"><section class="c big-one"><ins rel="x y"><div class="big-one b"></div><div class="big-one"></div></ins><ins><!--note-->word<ins id="n4" rel=""></ins></ins><section id="n2" rel="x"></section></section></div></ins><ins class="a big-one" title="x y"></ins><q class="b c" title="xyz"><section class="big-one" id="n2"></section><div class="b big-one" rel="x-y"><section class="a big-one">word<div class="a" title="x-y"></div></section><section title="" rel="xyz"></section></div><ins rel="Zed"><div class="b"><div><span class="big-one b"></span></div><section><section id="n4"></section><section title="x"></section></section><ins class="b a" id="n2"><span class="c b"></span><div id="n3"></div></ins>word<div id="n1"><div class="big-one"></div></div></div>word</ins><div><div class="a" title=""><q title="x-y"><div></div><!--note--></q><q>word<ins class="a" title="x-y"></ins></q></div><q class="big-one a" rel="x"><section><q class="big-one a" title="x-y"></q><!--note--><span class="b a"></span></section><q class="c" id="n1"><q id="n3" title=""></q><span class="b"></span></q><!--note--><q class="big-one"></q><!--note--></q><section><div class="big-one" title="x">word<span rel="xyz"></span></div><section rel="xyz"><q></q></section>word<section id="n2" title="Zed"></section><q class="c" title="x y" rel="">word<span id="n4"></span><span class="a" id="n2"></span></q></section><q rel="xyz"><section class="c" title="xyz"><ins class="c"></ins><div class="big-one a" id="n3" title="x y"></div><!--note--></section><ins class="big-one c"></ins></q><ins class="c"><!--note-->word<div class="a"><ins class="c" title="x y"></ins></div><section><div class="big-one"></div><ins class="c"></ins><ins class="c" id="n3"></ins></section></ins></div><section id="n2"><q id="n4"></q><!--note--></section></q>
+Q [title*="xyz" i] *
+A 25 26 27 28 29 30 31 32 33 34 35 36 37 38 39 40 41 42 43 44 45 46 47 48 49 50 51 52 53 54 55 56 57 58 59 60 61 62 63 64 65 66 67 68 69 70 71 72 73 74 75 76 77 78
+Q :nth-of-type(-n+2) > span:not(section, ins > section .b), q:empty > * + section
+A 6 7 33 38 51 54 58 63 64
+Q :only-child ~ *#n1
+A
+Q q:empty *:nth-child(-n+2 of div:is(div span), span#n2 > section:nth-last-of-type(even):nth-child(3 of section.b.c, section) ~ :last-child)
+A
+Q q[class^="x" i], q[title] span:where(:has(q[id="xyz"].b) > :is(* .big-one + *.c.a) + *[title^="Zed"]):nth-child(odd of div + div, span[title="Zed"] > q:empty)
+A
+Q *:empty ~ ins#n2
+A
+Q :has(section) div:has(:where(div[id~="Zed"][title$="x" i] ins.a.b + div)).b
+A
+Q :nth-child(3), q#n2.b > *.a
+A 15 22 24 30 37 55 56 61 76
+Q span[title="x"], ins
+A 3 4 5 8 12 17 20 21 23 30 37 47 67 69 70 72 75 76
+Q * .big-one ~ .a
+A 51
+Q :nth-child(2n+1 of section[rel*="x"]) + span, ins:first-child:has(+ ins.big-one.a) .b > div:has(> span ins:has(+ q.c ~ *))
+A
+Q #n2 > div
+A 39
+Q :nth-child(odd of div:has(~ ins[title$="x"].b > section[title] + [rel~="x y"])) > section, ins:not(q[id*="x-y" i] + *[title$="xyz" i] > section:nth-child(2n+1 of *.big-one, ins.big-one[id|="xyz" i] ~ *.big-one[rel])) ~ section:nth-child(-n+2 of section.c).big-one *:last-of-type:is([id] + div[id^="x-y"])
+A
+Q span
+A 6 7 33 38 51 54 58 63 64
+Q [title*="x y"], .c ~ div
+A 3 15 23 39 62 68 72
+Q [rel="xyz"], *#n4:last-of-type ~ *[class*="x-y"] + :only-child
+A 14 29 58 59 65
+Q :nth-of-type(2) ~ .b > section
+A 25 77
+Q span
+A 6 7 33 38 51 54 58 63 64
+Q * > ins, * + .big-one
+A 3 4 5 8 12 17 19 20 21 23 26 30 37 47 48 55 67 68 69 70 72 75 76
+Q ins.big-one ~ ins:is(span[rel*="x-y" i], div *:only-of-type + ins.c)
+A
+Q ins + div:where(ins[rel$="x y" i] > *.big-one)
+A
+Q q#n2, span.a *:nth-child(2 of ins.b[rel^="xyz"], .big-one)
+A
+H <!DOCTYPE html><body><div id="n1" title="xyz" rel="x-y"><!--note--><!--note--><div class="c"><span class="a c" rel="xyz"><section><span class="b big-one"></span></section><div id="n2" title=""></div><ins class="c big-one"><q title="x-y"></q><ins class="big-one a" title="xyz"></ins><section rel="Zed"></section></ins></span><div class="c a" title="Zed"></div></div>word<section class="c big-one"></section></div><span class="c big-one"><span id="n1" title="x"><section><q><div class="big-one" id="n3" title="x" rel=""></div><!--note--><section title="" rel="Zed"></section></q></section><q><div id="n3" title="xyz"><div></div></div><ins><section></section><section title="x" rel="x y"></section><q title="xyz"></q></ins><span><ins class="c b" title="x-y"></ins><q class="a"></q>word</span><!--note--></q><section class="big-one" title="x y"><span><section rel="x-y"></section><span class="c" title="x"></span><span rel="Zed"></span></span><section class="b"></section></section>word<ins id="n2"><div class="big-one a" rel="Zed"></div><div class="b" rel="x-y"></div><ins id="n3"><q title="xyz"></q><q class="b" title="" rel="xyz"></q></ins><section id="n2"></section></ins></span><div class="a b"><section><q><ins class="a big-one" id="n2" rel="x y"></ins></q><div><ins></ins>word</div><div class="a big-one" title="Zed" rel="x-y">word<span class="c a"></span><span class="b big-one"></span></div></section><q class="a"><q title="x y" rel=""><div rel="xyz"></div></q></q></div><ins class="a c" rel="x y"></ins></span><div class="a" title="x-y" rel="xyz"><q class="c"><span class="a" title="xyz" rel="x">word<section title="x"><q class="c big-one" id="n2" rel="x y"></q><!--note--></section><section title="Zed"><q></q></section><ins class="c" id="n4"><ins class="b a" id="n2" title="x-y"></ins><span class="b big-one"></span></ins><ins class="b a"><!--note--><q class="a c" title="x y" rel="x-y"></q><q class="b a" title="x"></q></ins></span><div class="big-one"><div rel="Zed"><q></q><span title="x"></span><ins id="n4"></ins></div><section title="x y"><div></div><ins></ins><q title="Zed"></q></section></div><!--note--><ins class="b" title="Zed"><span class="b big-one" id="n3"><section class="b a" title="x y"></section><div></div></span></ins><q rel="x"><ins><div></div><span class="b big-one"></span></ins><div class="big-one" id="n2" title=""><!--note--><section class="big-one" rel="x y"></section></div><span id="n4" rel=""><div class="b" id="n4"></div></span></q></q><!--note--><!--note--></div><ins title=""><span class="a b" id="n4"><ins title="" rel="Zed"><span title="xyz"></span><q id="n3"><ins id="n2"></ins></q><div title="x y"><q></q><ins></ins><q class="big-one"></q></div></ins></span><ins rel="xyz"></ins></ins><div class="big-one"></div>
+Q *#n3 .a, ins[rel|="x-y"]
+A 81
+Q div
+A 3 4 8 13 19 22 23 38 39 44 48 50 55 57 70 71 76 82 85 87 90 97 102
+Q section#n4 ~ [title*="x"] + *
+A
+Q :has(*.big-one ~ *.a[title*="x y" i] *:nth-of-type(-2n+5)) + section:nth-child(3n - 1 of ins[title$="x y"]:first-child *, #n4 + q) q, *.c[id] + [title="x"]
+A
+Q span:nth-child(2 of *:nth-child(odd of span.big-one, ins[class*="xyz"]) span:nth-of-type(-2n+5) > span, div section:where(q[class^="Zed"] > span.b, *[class$="x-y"].b > ins.b > section):nth-last-child(-n+2) ~ span:not(section, div + section[id][id] ~ q):has(+ ins))
+A 35
+Q *:nth-child(n of *[title])
+A 3 8 10 11 13 16 19 20 22 26 27 29 31 34 41 42 50 54 57 59 60 62 65 68 69 73 75 78 79 81 87 91 93 94 97
+Q *#n4:nth-of-type(+2n) + div
+A
+Q div:nth-child(odd of ins:is(.a + *:nth-last-child(3n - 1).c, * > ins[class="xyz"]:empty + section.c[class|=""])):has(+ q:nth-of-type(+2n)), q[title].big-one + q
+A
+Q span:only-child ~ div.big-one[title$="x y" i], span + :empty
+A 13 35 36 52 74 101
+Q span:is(q, section:nth-child(2) ~ span + section[id])
+A
+Q section:where(ins:has(q.b[rel~="x"]) + * + #n3) * + .c, section > section:first-child
+A
+Q q :has(+ [id^="x" i]) + div:nth-child(+2n).a
+A
+Q div[id^="x y"]
+A
+Q span:has(> q:nth-child(2 of ins[class^="x y"][title|="x-y"], span + ins) ~ div:nth-child(odd of .a + section)) > *:has(span.a:nth-child(n of q:nth-last-of-type(-2n+5).big-one q + :nth-last-child(2n+1), q#n2[title$="Zed"]) ~ * + ins#n3)[title="xyz"], div ~ span:first-child
+A
+Q q :is(q:only-of-type[rel=""])
+A 54
+Q section:where(:only-child div.c):nth-child(-n+2 of div) ~ ins + q:nth-of-type(2)
+A
+Q span
+A 5 7 15 16 28 32 34 35 51 52 59 66 73 80 86 89 92 94
+Q *#n2
+A 8 37 43 47 61 65 87 96
+Q q:first-of-type:nth-last-of-type(even) ~ span
+A
+Q section
+A 6 12 14 17 20 25 26 31 33 36 43 45 60 62 75 81 88
+Q section:has(~ span > *)
+A
+Q * ~ * + *[id~="x"][class~="x"]
+A
+Q ins#n1 + ins[id~="xyz"] ~ .c, :only-of-type > ins.big-one
+A 9 11 47
+Q section.big-one
+A 14 31 88
+Q :nth-child(n of span + section), *:not(span#n4, section[rel$="x"] div#n4[rel~="x-y"]) ~ div#n4
+A 36
+H <!DOCTYPE html><body><section><!--note--><q id="n2"></q></section><ins><section class="b c" rel="x"><section><section class="c big-one" title=""></section><ins title="x-y"><q></q><section id="n1" rel="xyz"></section></ins></section><q><q></q></q><!--note-->word</section><!--note--><section class="a c"><ins class="c b"><ins title="x-y"><div rel="x y"></div></ins></ins><div><!--note--><section class="c big-one" rel="Zed"></section><ins><!--note--></ins></div></section></ins>
+Q ins
+A 5 9 15 16 20
+Q section
+A 3 6 7 8 11 14 19
+Q *:nth-child(odd of ins, q > section:empty > span):last-of-type div[title=""]
+A
+Q *.c > q
+A 12
+Q div > *:last-child, #n3 section ins#n2
+A 20
+Q section:has(~ section.big-one ~ ins#n2)[class~="" i], span:has(ins:where(q, section).b) + span
+A
+Q .big-one, ins.big-one > span#n4
+A 8 19
+Q *[class="x"]
+A
+Q q[rel|="x y"] q:has(~ span + *:nth-child(2n+1 of section[rel]))
+A
+Q * ~ q:nth-child(n of section)
+A
+Q div:nth-child(2 of :nth-child(2 of .b) + * div) div
+A
+Q ins.b#n1 section
+A
+Q ins section:nth-child(2 of :has(span.b > div), q)
+A
+Q q[title] > q.a, q:has(+ q[class~="x-y"]):nth-child(-2n+5 of div + section ~ q) + :has(~ span[rel|="x-y"]:not(span.a) + *:nth-of-type(n))
+A
+Q ins
+A 5 9 15 16 20
+Q span * ~ ins.c[id^="x"]
+A
+Q ins
+A 5 9 15 16 20
+Q .b + q:nth-child(-2n+5 of *)#n1
+A
+Q ins
+A 5 9 15 16 20
+Q *[id*="Zed"]
+A
+Q section.b[class^="x"] ~ .b ~ q[title]
+A
+Q span + :not(section > div#n3) q
+A
+Q q > ins:first-child + span.a, span ~ span:has(*#n2 ~ section:nth-child(+2n of *.big-one > [id|=""] .a)[id*="x y"])
+A
+H <!DOCTYPE html><body><span><span class="c a"></span><section class="a" rel="Zed"><div class="big-one"><div class="big-one a" rel="Zed"><span class="a big-one"></span><ins class="a" rel="Zed"></ins><section id="n4"></section></div><q class="b big-one" rel="x-y"><!--note--><section class="b" title=""></section></q><q class="a" id="n3" title="x-y"></q><div class="c big-one"></div></div><q class="c a" title="xyz"><span title="x-y">wordword</span></q><span><q><span class="a" title="x-y"></span></q></span><div><div><q class="big-one"></q><!--note--></div>word</div></section>wordword<section title=""><ins title="xyz"><span><div></div><ins rel="x"></ins><ins class="a"></ins></span></ins></section></span>
+Q div ~ *.c + span
+A 17
+Q ins ~ *[class*="Zed"]:nth-child(odd), div
+A 6 7 14 20 21 26
+Q :has(+ q.a > section:nth-child(even of span.b, .big-one ~ q)) ins
+A
+Q .b ~ span:where(div[title^="x y"]:is(q:nth-of-type(2).a + span:last-child))[id="x-y"]
+A
+Q :not(:nth-last-child(odd)), *:nth-child(odd of ins[title~="xyz" i]):nth-child(-2n+5)
+A 1 5 6 7 9 13 17 24 27
+Q ins#n3.b
+A
+Q ins ~ span
+A
+Q div, section#n2:not(q[class=""]:has(> *.c.a + ins q))
+A 6 7 14 20 21 26
+Q span > div[title="x y"]
+A
+Q #n1
+A
+Q section:nth-child(even)
+A 5
+Q * + ins ~ span:not(:nth-child(n of div > .c) > *[title^="Zed"], span)
+A
+Q q:only-of-type
+A 15 18 22
+Q div div > *, div:has(> section:where(ins))#n1
+A 8 9 10 22
+Q div.b, ins:nth-child(n of :nth-child(+2n) + div ~ section:where(section.a), section#n3[rel="Zed"] ~ section.b:last-child) ins
+A
+Q q[id] ~ div:is(div:has(span > span).big-one div[rel], :first-child)
+A
+Q * > section#n2#n4 ~ section:where(q.big-one ~ section:has(section + .big-one))
+A
+Q section:nth-child(2 of q.b ~ :has(~ span[id^="x-y"]) + div.a)
+A
+Q div[rel|="x y"]:last-of-type > section:has(> *.a ~ div:has(~ ins [rel]):nth-of-type(+2n)):nth-child(+2n of q.c) q, div:has(+ span[rel*="x-y"]:is(span:only-of-type div:last-of-type q[rel|="xyz"].b) ~ div:first-child ~ :first-child):nth-child(even of ins:nth-last-child(even), span[title="x y"]) + span
+A
+Q .a ~ section, q:not(q):nth-last-of-type(-n+2) + div:has(+ ins ~ span:nth-last-child(odd)):nth-child(n of section.b > span[id*="x"]:nth-child(odd), *:nth-child(n of section section.a) + div:nth-child(2n+1 of section.c:last-child > ins[rel$="xyz"].b))
+A 5 10 23
+Q ins + section ~ ins.b
+A
+Q ins#n1 + div[class*="x-y"].a > *
+A
+Q * *.c ~ ins:is(section:where(q[rel])#n3 > div#n4, *.a ~ [title*="x-y" i]).a, ins ~ span
+A
+Q ins
+A 9 24 27 28
+H <!DOCTYPE html><body><q class="b"></q><div class="big-one a"><div class="a big-one" rel="xyz"><!--note-->word</div><section class="big-one b" id="n4" rel="x-y"><q class="c" id="n1" rel="x-y"><section><span class="c"></span><section></section></section></q><q class="big-one"></q><span class="b"><ins title="x">word<span class="big-one" rel="x"></span></ins><div><span></span><!--note-->word</div></span><ins id="n4"><span><ins title="x-y"></ins><div class="big-one"></div></span><q title="Zed"><section></section></q><span><q class="a big-one" id="n1" title="xyz"></q><section class="b big-one" id="n4"></section></span></ins></section></div><ins class="b"></ins>
+Q ins
+A 13 17 19 26
+Q q#n2, *:is(div.c:nth-of-type(-n+2))
+A
+Q div:where(*, :has(div.b div.c.b) + q:nth-last-of-type(odd).c) span#n3.a + span:is(q#n4, *)#n2
+A
+Q section.big-one
+A 6 25
+Q q, span
+A 3 7 9 11 12 14 16 18 21 23 24
+Q span:nth-last-child(3n - 1)
+A 9 12
+Q q.b
+A 3
+Q section > div[rel="xyz"], #n2
+A
+Q div
+A 4 5 15 20
+Q ins
+A 13 17 19 26
+Q :nth-child(-n+2 of q:not(q.b + [title="x-y"], ins.big-one.a > *:nth-last-child(even)[id*="x-y" i]), span[rel="x y"]) > div:empty, section ins#n4.c
+A
+Q span:only-child ~ div
+A
+Q ins:first-child
+A 13 19
+Q span#n1 ~ q + ins
+A
+Q div ~ *:has(~ [id] section.big-one)
+A
+Q q + :only-child
+A
+Q ins *.a, * div
+A 4 5 15 20 24
+Q q:has(~ ins[class] ~ ins + q:has(> q.c))
+A
+Q span:nth-last-of-type(3):nth-last-child(2n+1)
+A
+Q div#n2 ~ ins:where(#n4 ins), span[rel] > ins
+A
+Q div > ins ~ *
+A
+H <!DOCTYPE html><body>word<section class="b c" title="x-y" rel="xyz"><q><span rel="Zed"><span></span><div class="a big-one" title="x y" rel="Zed"><!--note--><section class="b big-one" rel="xyz"></section></div><section class="c" title="x"></section></span><ins><span class="a" rel="xyz"><span class="a b"></span><span></span></span><ins>word</ins><q class="c big-one"><div title="x-y" rel="x"></div></q></ins><span class="big-one a" rel="Zed"><ins id="n1"><div></div><div class="c a" id="n2"></div></ins><div><section class="a c"></section><ins class="big-one b" rel="x-y"></ins><section class="b c" id="n2" rel="Zed"></section></div><section><div class="a big-one" id="n4" title="x-y"></div><section></section><div class="a c" rel="x-y"></div></section><div class="c big-one" rel="x-y"></div><section class="b c"><section class="c a" id="n2"></section><section></section><span></span></section></span></q><q><section class="big-one"></section><section class="c"><q class="c" id="n1"><div class="big-one"></div><div class="a" id="n4" rel=""></div>word</q><q id="n4" rel=""></q></section><ins class="a" title="Zed" rel="x"><!--note--><ins class="big-one"><section></section></ins><div title="x-y"><div></div><span id="n2"></span><div></div></div></ins></q><q><ins><ins id="n4"><div class="b c"></div><div class="c b" title="xyz"></div></ins><q><span class="big-one a" title="xyz"></span><section id="n2"></section><section title="xyz"></section></q><div><q class="b c"></q></div></ins><div><q class="b"><div></div></q><ins><ins id="n4" title="x y"></ins><span class="big-one" id="n3"></span><q id="n3" rel="x-y"></q></ins><div><span class="big-one a" title="x"></span><span class="a big-one" rel="x-y"></span><span></span></div></div><q class="a c"><q></q><section class="b" title="x"><ins></ins><q class="big-one"></q><q class="a b"></q></section><q class="b c"></q></q><section class="c b"><section id="n4" title="xyz"></section><section class="c a"></section><q rel="x y"><ins class="c"></ins><ins class="c"></ins></q></section></q><q><div rel="x-y"><div class="big-one"><q rel="x-y"></q><q class="c" id="n1"></q><ins id="n4"></ins></div><q class="b c"><q class="b" title="xyz"></q><section class="big-one b" id="n4" rel="x-y"></section></q><ins class="big-one"></ins><!--note--><ins class="a" id="n4">word</ins></div></q><span id="n2" title="x y"><div class="a big-one" id="n4"><ins id="n4">word</ins><q class="c big-one" title="Zed" rel=""></q></div></span></section><section><q rel=""></q>word<q><span class="c" id="n1" title="x-y"></span><q rel="x y"><ins rel=""></ins><q class="c"><q class="c"></q></q><ins></ins></q><q><!--note--><div class="a" title="x y"><section rel=""></section></div></q><span><div rel=""><section id="n1" title="Zed"></section></div></span><ins class="big-one" title="Zed"><div class="a" title="Zed"><!--note--><ins></ins></div><div class="b c" rel=""><span class="b"></span></div><q><section class="c"></section></q><section><ins class="b" title="Zed"></ins></section><q id="n2" title="x y"><section class="b big-one" id="n2"></section><q id="n1"></q></q></ins></q></section><div class="big-one" title="x"><q class="a" id="n1" title="xyz"></q><span class="a" title="x-y" rel=""><q class="b"><!--note--><q class="c b"><section title="x-y" rel="x"></section><!--note--><div></div></q><!--note--></q><section class="big-one"><span title="x"><!--note--><ins></ins><span></span></span><div rel="x"></div><!--note--></section><span class="b big-one" rel="x-y"><section><span class="big-one"></span><q rel="xyz"></q><ins></ins></section></span><span></span></span><div class="b c"><ins id="n1" title="Zed" rel="x y"><span></span></ins><section class="b"><!--note--><span class="big-one b" id="n1" rel="x">word<q class="big-one"></q><div title="x y"></div></span><div class="c big-one" title="x"><q class="b" id="n3" title="x y"></q></div><section class="a" title="x y"><!--note--><span class="b a" rel="xyz"></span></section></section><span><q class="a big-one"><span class="a" id="n1"></span></q></span><!--note--></div><q class="big-one"></q><q id="n4"><div title="x-y"><section class="a c">word<span></span></section></div></q></div>
+Q div:nth-of-type(+2n) + div, :has(> span:empty)
+A 5 11 30 44 53 62 66 100 116 127 133 138 144 152 155 160
+Q *:nth-of-type(odd):first-child ins.c > *:nth-last-of-type(+2n)[class$="Zed"], q.c ins
+A 73
+Q span + [id~="xyz"]
+A
+Q *:is(*[title|=""] :where(span:first-of-type + q.big-one:only-child, span > q + span.a))#n4 + * ~ :is([id|="Zed"])
+A
+Q div:first-child
+A 16 19 26 38 45 51 61 84 85 95 108 111 114 159
+Q section q:is(span).c ~ div:nth-child(-2n+5 of section).a
+A
+Q div[id~=""]:nth-last-child(3) > section.big-one + *
+A
+Q span:last-child:has(~ *#n3:last-child :is(section:only-of-type.c)) + span:where(section.big-one), span:nth-child(2n+1 of div div + span#n1:has(> span[id="x" i]))
+A
+Q [title*="x" i] *.a[rel], ins:nth-child(2n+1 of div:nth-last-of-type(n) + #n4 + span) div[class~="x"]
+A 7 11 17 28 39 41 68 127 153
+Q :nth-of-type(3n - 1)
+A 13 17 20 24 28 29 30 32 34 36 39 40 47 52 56 68 75 76 79 82 87 93 98 100 106 107 110 116 122 142 157
+Q div:last-of-type
+A 7 16 20 28 29 39 44 47 52 57 59 61 66 84 85 95 108 111 116 125 131 136 143 149 150 159
+Q * ins:nth-last-child(-2n+5), ins[class~="" i]:nth-last-of-type(-2n+5) > *.big-one.c
+A 18 41 50 63 73 82 88 93 103 106 113 115 121 141 144
+Q .a ~ q, q:first-of-type > *:nth-child(2 of section) + q
+A 15 80 118 122 157 158
+Q ins[rel="x"]#n1 ~ div.c
+A
+Q span#n2.a
+A
+Q div ~ div[title][id~="" i]
+A
+Q span
+A 5 6 11 12 13 17 33 46 54 64 67 68 69 94 101 110 117 127 133 135 137 139 142 145 147 153 154 156 161
+Q * + span.c, ins[rel].a
+A 41
+Q span.a, span#n3
+A 11 12 17 54 64 67 68 127 153 156
+H <!DOCTYPE html><body><section rel="xyz"></section><q></q><section class="c"><div class="big-one c" id="n3"></div>word</section>
+Q section
+A 3 5
+Q ins:has(+ span)#n4 ~ *#n2
+A
+Q * ~ ins
+A
+Q #n4 ins:has(span):has(> span[id^="Zed" i] ~ #n4 > [rel|="x y"])
+A
+Q .b *[class$="x-y"].a + span#n4, div:nth-last-child(2):nth-last-child(3)
+A
+Q span:nth-child(3 of q:nth-child(-n+2):nth-last-of-type(-n+2) + :has(div ~ section.big-one:last-child + ins) + ins#n3[class~="x y" i], span.c ~ div)
+A
+Q q.b, span:nth-of-type(odd) span#n2
+A
+Q span#n1
+A
+Q :nth-child(-n+2 of span) :nth-of-type(-2n+5)
+A
+Q [id|="x" i] ~ q
+A
+Q section.b
+A
+Q section
+A 3 5
+Q :has(> span) > q:nth-child(-2n+5 of q.a:has(+ ins:nth-of-type(2n+1).c), ins.c) > q:first-child[class^="xyz"]
+A
+Q div
+A 6
+Q :has(> *:has(~ ins.big-one)[id|="Zed"] + section.big-one) :has(~ section.b)
+A
+Q div
+A 6
+Q ins:has(q.b) > div:not(div), section .a
+A
+Q :where(div[rel~="x"] q:not(.b) q:nth-child(2n+1):not(ins.b, span.b:empty ~ q)), div
+A 6
+Q span ~ div#n2
+A
+Q *[id$="Zed" i] ~ :has(> *[class$="x y"] + div[class$="xyz" i])
+A
+Q section:first-of-type:where(*)
+A 3
+Q div:has(div[title|="Zed" i] ~ span#n2:nth-last-of-type(n) + section:where(span)) > section:nth-last-child(3) + *[title$="Zed"]
+A
+Q ins:nth-last-of-type(n) > span.big-one
+A
+H <!DOCTYPE html><body><div class="big-one a" title="x y" rel="x y"><section></section><!--note--><ins class="b c">word<!--note--><q class="big-one"><q><q id="n1"></q></q></q><q class="big-one a" id="n3"><span rel="x-y"><ins id="n4"></ins><span></span></span><q title="xyz"></q><ins id="n3"><q class="a big-one" id="n3" title="Zed" rel="xyz"></q><span id="n4" title="x-y"></span><span class="b c" rel="xyz"></span></ins></q><span id="n4"></span></ins></div>word
+Q * + section#n2.b
+A
+Q section *:where(*:nth-of-type(2)[rel] ~ section) > q, #n3
+A 9 14 15
+Q div.c #n4 + :first-child
+A
+Q ins:last-of-type + section.b#n4
+A
+Q section:has(+ :nth-last-child(3n - 1)), .b
+A 5 17
+Q :has(~ div:nth-child(-2n+5 of * > q.c[title$="x" i], *[id^="x-y"] > section) q), q
+A 6 7 8 9 13 15
+Q section, [class~="x y" i]
+A 4
+Q ins:nth-child(n of :first-of-type) section#n2:nth-last-child(n)
+A
+Q span + span:nth-last-child(n)[rel$="Zed"], span
+A 10 12 16 17 18
+Q *:is(q, *)[rel="xyz" i] ~ span.a:nth-child(2 of div), div:nth-child(odd of #n1 > div[title], * > span:is(ins[title] + ins.b ~ section) ~ q.a)
+A
+Q section:not(span:has(+ .c) + span:only-child:has(> * ~ * > ins))[class="Zed"]
+A
+Q section.big-one > section
+A
+Q #n3 ~ q:has(+ section[title|="xyz" i][class^="x y"] > *)[class^="xyz" i], ins
+A 5 11 14
+Q .c, section
+A 4 5 17
+Q ins[title*="x-y"] > div
+A
+Q span:first-child:nth-child(even of *.a:first-child ~ .b + q:empty) q > *
+A
+Q q.big-one#n2, span.c q
+A
+Q div ~ ins + ins:nth-of-type(2n+1), ins:has(~ section ~ span) section[title^="x-y"] ~ section#n1
+A
+Q ins:only-child, span:nth-child(odd of ins#n4)[id~="" i]
+A
+Q section.big-one
+A
+Q q div div[id$="x"]:nth-child(2)
+A
+Q div
+A 3
+H <!DOCTYPE html><body><span class="a big-one" id="n2" title="xyz"><q class="big-one c" title="xyz"><section class="c" id="n3" title="x y"><section><!--note--><ins></ins></section><!--note--><span class="a" rel=""><div class="c" id="n3" title="x"></div></span><span title="xyz"><ins title="x y" rel="x-y"></ins></span></section><!--note--><span class="b" id="n3"><div title="x-y"><q></q></div><!--note--><ins title="xyz" rel="Zed">word<ins id="n4"></ins><section class="b"></section></ins><q class="c big-one">word<span class="big-one"></span></q></span><span id="n2"><section><span title="xyz"></span><ins class="a c" id="n2" title="x y"></ins><span class="b"></span></section><q><section class="a b"></section><div rel="x y"></div><span rel="Zed"></span></q></span><span title="xyz"><q class="big-one c"><span class="c"></span></q><section class="c b" title="Zed"></section></span></q></span><q class="big-one"><span class="big-one"></span><ins title="x y" rel="">word<!--note--><q><q class="big-one b" title="x-y"><div class="a b"></div><section class="a" id="n3" title="x y"></section></q><span class="a b"></span></q><q class="b a" title="x-y"><section><ins class="a b" title="xyz"></ins></section><section class="b" title="" rel="Zed"></section><ins><span class="a b"></span><span class="a c"></span></ins></q><q class="big-one"><q class="big-one" title=""></q><ins class="c"><div class="a b" rel="x"></div><!--note--></ins><div><section></section><section class="big-one" id="n3"></section><q></q></div></q></ins><span><div class="big-one b" id="n4" title="x-y"><section class="a" id="n2" rel="xyz"></section><section id="n1"><span></span>word<div class="b"></div></section></div>word</span></q><span class="c">word<section id="n4"></section><section class="c a" id="n1"><ins id="n2"><div><ins></ins><div class="b" rel="x-y"></div></div><section id="n3" title=""><div></div></section><!--note--><div id="n4"><span class="c" title="x y"></span><div></div></div><span></span></ins><div class="big-one"><span id="n4"></span></div></section><!--note--><!--note--></span><!--note--><ins class="b"><span><q class="c" id="n1"></q><section title="Zed"><span><div class="b a" id="n3"></div><q></q><span class="c" id="n4" title="x-y"></span></span><section></section><ins class="b c"></ins></section><!--note--></span><span class="b" id="n3">word<ins class="c big-one" id="n1"><q>word<span class="b a"></span><span title="x-y" rel="x"></span></q></ins></span></ins>
+Q *:nth-child(3) :nth-child(odd of *)
+A 11 19 21 22 24 26 28 46 49 51 52 53 55 57 58 60 63 65 66 67 70 71 72 76
+Q ins[id="xyz" i].a, section.big-one > section:has(~ div:not(:first-child, ins:first-of-type) section)[id~=""] section
+A
+Q span ~ span + q.big-one
+A
+Q q ~ section[class$="Zed"] ~ .c
+A
+Q section:not(q[rel^="x y" i]:has(~ *#n3 ~ span#n1 .a) ~ span:nth-child(3 of q ~ .a)) + ins
+A 45 86
+Q span:nth-child(-n+2 of section:first-child, span) ~ section.a
+A
+Q q:nth-of-type(3) > q *
+A
+Q [rel|="Zed" i]
+A 15 28 44
+Q div.c:nth-last-of-type(2n+1) > div
+A
+Q *.c + div:nth-child(2n+1 of div[class^="xyz"]:not(q, section + section#n3) > div.big-one, *:last-of-type > q)
+A
+Q :nth-child(-n+2) ~ *:nth-last-of-type(2n+1).c
+A 18 23 32 47 50 62 64 84 86
+Q div#n4.a q:is([title*="x-y"] + ins > ins:has(> .a span:first-child[id^="xyz"]), q[class*="x y"][title$="Zed"])
+A
+Q div[title~="Zed"]
+A
+Q section:empty
+A 17 26 32 39 44 53 54 58 63 85
+Q ins + div
+A 52 68 75
+Q div
+A 9 13 27 38 51 52 57 61 66 68 70 71 73 75 82
+Q ins:where(section:has(~ section div ~ ins#n1):has([id~="Zed" i]) + div:nth-child(-n+2 of ins[rel|="x y" i] + q.c)):has(> span:nth-last-of-type(-2n+5):first-child + section) :first-child, span:empty span
+A
+Q q, section.a[title~="x y"] ~ q > ins:not(:empty ~ *[class*="x y" i] + q, *:has(span#n2 *.big-one.c))
+A 4 14 18 25 30 33 36 37 41 48 49 55 79 83 89
+Q div[title|="xyz"]
+A
+Q q + ins
+A 50
+Q div:nth-of-type(3n - 1) > #n4
+A
+Q div > *[id]
+A 54 58 59 76
+Q span[class$="x-y"]#n3 span:nth-of-type(3)
+A
+Q div section[class*="Zed"] + :has(+ *:only-of-type:is(div.b[id*="xyz"] + .big-one > [rel^="x"], div.b))
+A
+Q q > *[rel^="x-y"]#n3, q:first-child > ins
+A
+H <!DOCTYPE html><body><span class="a c" title="x-y"><span><span></span><div class="a b" id="n4"></div></span><ins class="a"><section class="a c"><q class="b" rel="x"></q><!--note--></section><section><!--note--><ins class="big-one c"><div class="c"></div></ins></section></ins><q><span class="a" id="n1"><q><section id="n2"></section><span title=""></span></q><section class="big-one c" title="x"></section><div><span title="x y"></span><q id="n2"></q><ins class="big-one"></ins></div><ins class="c a"></ins></span></q><q class="c big-one"><ins><section class="big-one" title="Zed" rel="x y"><ins rel="xyz"></ins><span class="a c" title="Zed" rel="xyz"></span><ins id="n4" rel=""></ins></section><div title="x"><!--note--></div><div class="a" rel="x y"><ins class="b" title="xyz"></ins>word</div><q class="c b"><ins id="n4" title="Zed"></ins>word</q><q></q></ins></q><q><q class="big-one a" rel="x-y"><ins class="c big-one" title="x-y" rel=""><section></section><q class="c big-one"></q><ins class="c a" title="Zed"></ins></ins><ins><ins id="n1"></ins><ins class="big-one"></ins></ins></q></q></span><ins class="big-one" title="xyz" rel="xyz"><ins class="a"><ins><ins class="c big-one" id="n4"><q></q><div class="b c" title="Zed"></div></ins><ins class="c"><section></section></ins><section class="c a"><ins class="b a" id="n3"></ins><ins></ins><div title="x"></div></section></ins>word<q class="a"><ins id="n4" title="x"><ins></ins><section class="c"></section></ins><span class="big-one a"></span><div class="a c" rel="Zed"></div><!--note--><q class="a" rel="x"><ins class="b c" title="x"></ins></q></q><div title=""><q class="big-one" id="n4" title="xyz" rel="Zed"><q class="c a" title="x y"></q></q></div></ins><div id="n1"><span class="b big-one" title="x-y"><!--note--><ins><q class="b"></q></ins><q id="n1"></q><ins title="xyz"></ins></span></div>word</ins>
+Q q
+A 9 13 15 21 24 33 35 36 37 40 49 57 63 66 67 71 72
+Q section.b
+A
+Q [title*="x"]
+A 3 18 20 30 32 38 45 56 58 64 66 67 69 73
+Q #n3
+A 54
+Q ins > *
+A 8 10 12 26 30 31 33 35 39 40 41 43 44 46 47 48 49 50 51 52 53 57 59 60 65 68 71
+Q :nth-last-child(-2n+5) > div.b.c, ins ~ q + *.b
+A 50
+Q span span:nth-child(odd of span + :is(span, div.c))[class|="Zed"] > div
+A
+Q [title*="Zed"]
+A 26 28 34 41 50
+Q :nth-child(3n - 1 of div) > span
+A
+Q ins[title*="x"]
+A 32 38 45 58 64 73
+Q section
+A 8 10 16 18 26 39 52 53 60
+Q section
+A 8 10 16 18 26 39 52 53 60
+Q *:has(+ *.a > section.a.big-one):is(div.c + span:has(+ section[class])), ins:nth-child(+2n of q:has(> span:last-of-type) span)
+A
+Q section > q.b.big-one
+A
+Q ins
+A 7 11 22 23 25 27 29 32 34 38 41 42 43 44 45 46 47 48 51 54 55 58 59 64 70 73
+Q ins
+A 7 11 22 23 25 27 29 32 34 38 41 42 43 44 45 46 47 48 51 54 55 58 59 64 70 73
+Q div:where(div:first-child ~ span, q[class|="x"]).b > span:is(ins ~ section:nth-last-of-type(2n+1)), q[id^="x y"] + *:where(*#n1:nth-of-type(3) + *:is(#n4, q.b), ins)
+A
+Q span
+A 3 4 5 14 17 20 28 61 69
+Q ins.big-one:nth-last-child(odd) q, span[class|="Zed" i] > div > section
+A 49 57 63 66 67 71 72
+Q q * ~ section.a.a
+A
+Q q > q.big-one ~ div.a[rel~="x"]
+A
+Q span[class] q *.c, q[rel|="x y" i]
+A 18 23 28 33 38 40 41
+Q span:nth-child(2 of q#n4)[id^="x-y"]
+A
+H <!DOCTYPE html><body>
+Q ins:nth-last-of-type(3)
+A
+Q span.a, .big-one ins.a *
+A
+Q section.big-one, div
+A
+Q span span:only-child:nth-last-child(2n+1)
+A
+Q :has(~ [title]), *#n4
+A
+Q :has(+ q#n4 > ins:where(* + section + div.a.b))
+A
+Q q
+A
+Q * + ins:nth-last-of-type(2n+1) + span.b
+A
+Q section#n1
+A
+Q section[rel*="xyz"] + ins:last-child, span:where(*:has(q + div#n1.big-one ~ *.a))
+A
+Q * > div:nth-child(2n+1 of .b), section
+A
+Q div:nth-child(-2n+5 of q + span), span + span
+A
+Q span:nth-child(-2n+5 of * section) + ins:has(+ ins[title*="x-y" i])[class~="x"]
+A
+Q div:has(~ q:nth-last-of-type(2):has(+ div)) ins#n2:has(~ span), *#n1
+A
+Q div:is(q, :nth-child(odd of ins.big-one[id] + span.a.big-one ~ span:first-of-type.b, span > section:only-child#n2) *), :is(ins + span, ins > div[title="x-y" i]) > div:only-child
+A
+Q section[title="x"]:first-of-type, ins:nth-child(odd of q.c#n2 + span + section, section:nth-child(2).b)
+A
+Q span:nth-child(3n - 1 of div:has(~ section.b) > ins:is(q[class^="Zed"], div#n4 > div) q, q)#n4
+A
+Q span .b *
+A
+Q q.a
+A
+Q span:nth-child(3 of *[class|="Zed"], span#n3.b) + section
+A
+Q ins#n3 + q#n1
+A
+Q [class~=""] ~ ins:nth-child(3n - 1 of ins > .big-one ~ div, ins):has(section:has(+ [title]) ~ div), q.b[class^="xyz" i]
+A
+Q span
+A
+H <!DOCTYPE html><body><ins></ins><section class="b" id="n3" rel="xyz"><ins><section class="b"><!--note--><q class="c" id="n3"><q class="c big-one"></q><ins></ins></q><span>word<span title="Zed"></span><div class="big-one a" title="x y"></div></span></section><!--note--><div><section class="c a" title=""></section></div></ins>word<!--note--><ins><span rel="x y"><span></span><q rel="Zed"><q rel="Zed"></q><div class="c" title="xyz" rel="x y"></div><section></section></q></span><span><ins><q class="b" id="n1" rel="x-y"></q><q class="a c" title="x-y"></q></ins>word<ins rel="xyz"><div class="b" title="x-y"></div><span id="n2"></span></ins><!--note--><span class="a big-one">word<q title="xyz"></q><section class="a big-one" id="n2"></section></span></span></ins><section class="b" title="x">word</section></section>
+Q ins
+A 3 5 9 15 23 26
+Q :nth-child(-n+2 of span)
+A 10 11 16 17 22 28 29
+Q div[title] ~ div[class^="x"]#n2
+A
+Q q:nth-child(2 of ins, section ins#n4.c):nth-child(even of q.c q:first-of-type#n1)
+A
+Q span > section:only-child.b
+A
+Q *[rel] ~ span:nth-child(2 of *:last-of-type:first-child):nth-last-of-type(n) > q[id~="Zed"]#n2, :nth-of-type(even) div > q:nth-of-type(odd)
+A
+Q div
+A 12 13 20 27
+Q q[rel]
+A 18 19 24
+Q .b ~ q
+A 25
+Q div q:nth-child(-2n+5 of q.a.c + ins + ins:nth-child(-n+2 of div):where(span#n4 > *)):nth-last-of-type(even)
+A
+Q *[title*="xyz"]
+A 20 30
+Q section, section#n4
+A 4 6 14 21 31 32
+Q [class$="x"] > section:has(div[class$="x" i]#n1 ~ :only-child > span.b), div.a + ins + q
+A
+Q q > q.b ins:nth-child(2n+1 of span.a + q[rel])#n1
+A
+Q section[title*="x y"]
+A
+Q section + div + *:nth-child(3n - 1 of :has(~ section#n2[title="x-y"]) ~ ins[class]:first-of-type ~ span:nth-last-of-type(2)[title|="x-y"], :where(span[id^="x-y"].b ~ div.b > ins#n1, section[rel="x y" i] ~ ins.big-one ~ div) > div:where(ins:nth-child(-n+2):empty + *:only-child#n2) > span[class^="x-y"])
+A
+Q [title$="xyz"]
+A 20 30
+Q ins.a > div, section > q
+A 7
+Q div *.a:nth-last-child(2n+1), q.a
+A 14 25
+Q q
+A 7 8 18 19 24 25 30
+Q q
+A 7 8 18 19 24 25 30
+Q *#n4
+A
+Q section q:where(*:only-of-type, *.c) > *
+A 8 9 19 20 21
+Q div ~ q:nth-last-child(-n+2):has(span > *:last-child), section div:last-of-type + div
+A
+H <!DOCTYPE html><body><!--note--><q class="a b" title="x-y"><section class="b"><div title="x">wordword<span title="xyz" rel="xyz"><div rel=""></div><ins class="a big-one"></ins><q id="n2"></q></span><span id="n2" title="x y"><q class="b big-one" rel="x-y"></q><span></span><section class="c" title="x-y"></section></span></div><q id="n4" title="Zed"><q class="c" title="Zed"><div></div><!--note--><span class="a" id="n1" title="x-y"></span></q><span class="c"><span title="Zed"></span></span><span><ins id="n3"></ins><ins class="big-one b" title="x-y"></ins><span class="b" id="n3"></span></span></q><span><q class="big-one a"><ins></ins><section></section><q class="b"></q></q><q rel="x y"></q><section rel="x"><section title=""></section></section></span></section><!--note--></q><q class="big-one a" rel="x y"><div class="c" id="n1" title="xyz"></div></q>
+Q span:nth-child(2 of div, q:nth-child(-2n+5 of q.c > div.c.a ~ *.big-one, div) span).c
+A
+Q ins#n1
+A
+Q q
+A 3 9 11 14 15 25 28 29 32
+Q span:nth-of-type(2n+1) > [class^="x-y"]
+A
+Q section q#n4 ~ :where(span), div:nth-child(-2n+5 of q[class~="x"] > div > :has(~ q)) > span.big-one:last-child
+A 24
+Q ins > section.c
+A
+Q *:nth-child(n of div:is(:nth-of-type(2) + span).c) ins:nth-last-of-type(2), section:first-child ~ span > ins
+A
+Q div.big-one, ins > *[class^="Zed" i]:where(span, section)
+A
+Q q.a > div.c
+A 33
+Q [class^="Zed"]
+A
+Q section:nth-last-child(2n+1), ins.a
+A 4 8 13 30 31
+Q div + span, span.b[title="x-y" i] section > ins
+A 17
+Q q[id] > ins:has(~ ins):nth-of-type(-n+2)
+A
+Q span ins:not(ins#n2 *[class^="x y"].big-one)
+A 8 21 22 26
+Q ins ~ div
+A
+Q div:has(> span.b#n2 ~ ins):has(~ q + ins.c + span[class]) ~ [title="x" i]
+A
+Q * + div:nth-last-child(even)
+A
+Q q[rel]
+A 11 29 32
+Q q
+A 3 9 11 14 15 25 28 29 32
+Q div[rel|="x-y" i] #n3 ~ section:first-child:empty
+A
+Q ins
+A 8 21 22 26
+Q *:nth-child(2n+1 of ins.big-one)#n2 + q:has(+ ins)
+A
+Q q#n3 > div#n3 [title="Zed"]
+A
+Q :nth-last-child(odd) + section#n2
+A
+H <!DOCTYPE html><body><q id="n1"><div><!--note--><span class="a" title="x y"><section rel="xyz"></section><div title="x-y"><q class="b" rel="x-y"></q><ins></ins></div><section></section></span></div><!--note--><!--note--><ins class="b big-one"></ins>word</q><section class="big-one" id="n2"><div rel="xyz">wordword</div></section><div title="Zed"></div><q title=""><span class="c big-one" rel="x"><!--note--><ins></ins><ins class="b" title="Zed"></ins><q class="c b" rel="x-y"><div class="c"></div><section class="big-one a" id="n3" rel=""><span></span><div></div><section></section></section><span class="c" rel="x"><div rel="x"></div><div class="b"></div>word</span></q><q></q></span><q></q><ins rel=""><ins id="n1" title="Zed" rel=""></ins><q title="Zed"><q id="n4"><div class="big-one b"></div><section class="b" title="x y"></section></q></q><div class="a big-one" title="x y"><section class="c b">word<ins></ins></section></div></ins><div><!--note--><div class="big-one b" title="Zed">word<section id="n4"><span id="n2"></span><div id="n3"></div></section><ins class="a b" title="x y"><span class="a b" title="x"></span></ins></div><q class="a c"><div><q class="b"></q><span class="b big-one" title="x"></span><ins class="b" id="n2"></ins></div><span class="b" id="n2" rel="x y"><div rel="Zed"></div><div id="n3" rel="Zed"></div></span><q></q>word</q>word<q class="a" id="n2" title=""></q></div></q>word
+Q q:nth-of-type(2), q:is(* section)
+A 15 28 55
+Q ins.big-one.big-one ~ q.b#n3 ~ *:has(> section:nth-child(odd of span))
+A
+Q section.c > section, ins
+A 9 11 17 18 30 31 38 44 50
+Q q:has(ins:nth-child(2 of ins:only-of-type#n1 > div.big-one + span.a, span#n2 + ins[id^="x y"]))[rel*="x y" i] ~ section.big-one.big-one + ins
+A
+Q span.b + ins + q:nth-last-child(even), q:has(.b + span:last-child)
+A
+Q section:last-of-type.c
+A 37
+Q section
+A 6 10 12 21 24 35 37 41
+Q section + section#n4
+A
+Q section[title*="x-y"][class="x y"] > section > q
+A
+Q [rel~="x-y"]
+A 8 19
+Q ins + :has(> section:last-child.big-one) > q
+A
+Q #n3, section + ins.big-one:has(~ ins[id*="xyz"]:where(ins[rel="x y"].big-one ~ q ~ q.big-one[id~="xyz"])) ~ q
+A 21 43 53
+Q section[class|="xyz" i] > *:nth-child(n of div > ins, section)
+A
+Q span, :nth-last-of-type(n) ins#n3
+A 5 16 22 25 42 45 49 51
+Q q.c
+A 19 46
+Q q ~ q
+A 15 28 55
+Q *[id$="x" i]
+A
+Q q[title^="x-y"] > section[title]
+A
+Q q:nth-child(-2n+5) > q, div#n2:not(ins.a) ~ ins:nth-last-child(2n+1)
+A
+Q ins > span, *.big-one
+A 11 12 16 21 34 36 40 45 49
+Q :nth-last-of-type(odd) + *
+A 2 9 10 11 14 15 19 21 23 24 25 29 30 32 35 36 39 43 44 46 49 50 51 54
+Q ins, *.b.b ~ span > ins:is(.c > * ~ *, [class="xyz"])
+A 9 11 17 18 30 31 38 44 50
+H <!DOCTYPE html><body><span><ins class="a"><span class="b c" id="n2" rel=""><ins class="b c"></ins><q><div></div><div title="" rel="x"></div></q><q><span></span><div class="c big-one" title=""></div></q><span title="x-y"><section class="b big-one"></section><ins></ins></span></span></ins><span class="c"><!--note--><section><div title="Zed"><q class="c" title="" rel="x y"></q><q></q></div></section></span><ins id="n4"><span title=""><section class="c b" id="n4" title="Zed" rel="x y"><ins></ins><section class="a" id="n3" rel="x y"></section></section><div class="b a"><ins class="a b" title="Zed"></ins></div><section class="c" id="n4" title="xyz"><section></section><ins class="b a"></ins></section><div class="c a"><section class="a big-one" rel="x"></section><section></section><q class="b big-one"></q></div><q><div class="c" id="n1" rel="x"></div><section class="a" title="x y"></section><div></div></q></span><section class="a"><section class="c big-one"><span class="a"></span><q rel="x"></q></section></section><span class="c big-one" title="x y" rel="x y"><q id="n2"></q><span title="x" rel="x y"><q></q><span class="a b"></span><section></section></span><ins class="a"></ins><ins class="c"><ins class="b c"></ins><ins class="c a" rel="xyz"></ins><section class="b" title="Zed"></section></ins></span></ins><!--note--></span><ins class="c a"><q class="a big-one" id="n3"><div><q class="b c"><span title="xyz"></span><section class="a"></section></q></div><q class="a c"><span class="c big-one" title="x y"><q id="n1" title="x y"></q><div></div><ins class="a" id="n2"></ins></span><span class="c a" rel="x y"><span></span><span id="n2" title="x-y" rel="Zed"></span></span></q><div class="a b" id="n3"><ins><span class="c b" title="Zed" rel="xyz"></span><span title="x-y"></span></ins><ins class="big-one" id="n4" title="Zed"><q class="big-one c" title="Zed"></q><section class="big-one a" title="x y"></section></ins><ins class="b c"><!--note--></ins><ins class="b" title="x-y"></ins><ins class="c b" title="xyz" rel="x"><span title="Zed" rel="x-y"></span></ins></div><div title="x-y"><q class="big-one">word<q class="b"></q></q><span id="n2"><div></div><section></section><div></div></span></div></q><section class="b big-one"><span class="b c" id="n1"><div class="b" title="x y"></div><div class="a" title=""><span title="Zed" rel="x-y"></span></div><span></span></span><section class="big-one" rel="xyz"><div class="a" title="Zed"></div></section><div class="b" title="Zed"></div><section class="c"></section></section><ins class="a c"></ins><ins class="a"><q id="n1"><q id="n4">word<section class="c big-one" title="x"></section></q><ins title="x y"></ins><section class="b"><div class="c"></div></section><section title="xyz"></section><div class="big-one b"></div></q><q rel="x y"><q class="b"><q class="a c"></q><q></q><!--note--></q><span class="big-one" title="x"><q rel="x y"></q></span><div id="n3" title=""><ins rel="x y"></ins><span title="Zed"></span><section></section></div><span></span><span rel=""><q title=""></q></span></q></ins></ins><span class="b a"><span id="n4" title="x y"><span id="n3" rel="x-y">word<ins></ins><ins class="big-one"><ins></ins><span class="c"></span><q></q></ins><ins class="c b" id="n4"></ins></span><ins class="b a" rel="x-y"><span></span><ins class="a c" id="n4"><ins class="c" title=""></ins></ins><span id="n2"></span></ins><!--note--><ins class="big-one c"><ins id="n3"><div></div><div></div><section class="big-one a"></section></ins><q></q><span class="b" id="n1" title="x y"></span></ins>word</span><span class="c a"><div class="c b" id="n3" title="xyz"></div><q><section class="c big-one"></section><div><div></div><q></q>word</div></q></span><ins title="xyz"><div>word</div></ins><q rel="x y"><span class="big-one" id="n4" title="xyz"><!--note--><span title="x"><ins class="b"></ins><q class="c big-one" rel="Zed"></q></span><ins><div></div></ins><q id="n1" title="x-y"><div title="x y" rel=""></div><section class="big-one"></section></q></span><ins></ins><ins><section id="n3"><q class="big-one b"></q></section><ins class="b" id="n4" title=""><!--note--></ins></ins></q></span><div class="a big-one"><span rel="x"><section><section><!--note--><ins class="c big-one"></ins></section>word</section><span class="b c" title="x-y" rel="x"><ins class="a"><ins class="big-one" id="n1"></ins><div id="n3"></div></ins><!--note--><ins id="n1" title="x"></ins><div id="n1" title="x-y"></div></span><ins><!--note--><q><div class="a b"></div><div class="b a" id="n2"></div></q></ins><section class="big-one b"></section></span><section class="b a">word</section><div class="b c"></div><div class="a big-one" title="x-y" rel="xyz"><section><span rel="x-y"></span><ins class="a c" id="n1"><q class="a"></q><section title="x-y"></section></ins><ins class="big-one b"></ins><section><ins id="n3"></ins><ins rel="x y"></ins></section><ins></ins></section><ins class="b"><section class="big-one">word<ins class="b a" title="xyz"></ins><div class="b a" id="n1"></div></section><ins title="Zed" rel="x y"><q></q></ins><div class="c b" id="n1" rel="x y"><div></div><ins></ins></div></ins></div><q class="a c" title="Zed"></q></div>
+Q span + section[title$="x"]
+A
+Q span:last-of-type
+A 5 11 13 16 41 43 45 47 58 65 67 71 78 82 87 90 91 114 117 119 121 125 132 139 140 150 151 165 169 184
+Q section[class~="x-y"], span#n3
+A 121
+Q ins:not(span[id]):where(section.b.a)
+A
+Q span.c[title^="xyz"] > section, :nth-child(even of div, span)
+A 9 12 31 38 43 65 67 68 71 85 89 94 112 117 119 132 136 140 178 181
+Q div:where(:nth-last-of-type(-2n+5)) > :has(div div:nth-last-of-type(odd))
+A 182 193
+Q *[rel~="Zed" i][title]
+A 67
+Q span.a.a
+A 41 47 65 119 140
+Q :nth-last-of-type(+2n), *:nth-child(n of div, section:last-child) section[rel~="x" i]
+A 3 4 7 8 19 22 23 26 32 36 49 51 61 66 68 70 72 76 83 88 92 96 98 102 108 116 120 123 128 129 135 159 166 170 177 181 188 190
+Q ins.a[title~="x y" i]
+A
+Q span, q
+A 3 5 7 10 11 13 16 19 20 22 34 35 41 42 43 44 45 46 47 55 57 58 60 61 62 65 66 67 70 71 73 78 80 81 82 87 90 91 98 99 106 107 108 109 110 111 114 116 117 118 119 120 121 125 126 129 132 138 139 140 142 146 149 150 151 153 156 162 165 169 176 184 186 198 202
+Q :has(span:nth-of-type(even) > div) ~ q ins
+A
+Q section
+A 14 17 23 25 28 29 32 33 37 39 40 48 53 59 74 84 86 92 95 100 102 104 115 137 143 158 161 166 167 179 180 183 187 189 194
+Q section
+A 14 17 23 25 28 29 32 33 37 39 40 48 53 59 74 84 86 92 95 100 102 104 115 137 143 158 161 166 167 179 180 183 187 189 194
+Q ins + div.a#n3
+A
+Q span.a, ins
+A 4 6 15 21 24 27 30 41 47 49 50 51 52 54 64 65 69 72 75 76 77 96 97 101 113 119 122 123 124 127 128 130 131 133 134 140 147 152 154 159 160 163 168 170 171 173 175 185 188 190 191 192 193 195 197 201
+Q q:has(~ q) div:has(> q.big-one), q + *
+A 10 13 20 45 47 63 68 74 82 86 101 106 109 110 139 187
+Q * > ins:last-child, ins:nth-last-child(even) q
+A 15 21 27 30 50 64 73 77 97 126 127 131 133 160 163 168 176 186 191 192 193 198 201
+Q section[title*="x y"].a
+A 37 74
+Q div + span ~ :has(~ span#n2 > section:nth-last-child(-n+2):only-of-type)
+A
+Q section ~ section, *#n3:not(:nth-child(2n+1))
+A 25 28 33 95 104 172 179
+Q ins:nth-last-child(2)[id^="x-y"]
+A
+Q q
+A 7 10 19 20 34 35 42 44 46 55 57 60 62 73 80 81 98 99 106 107 108 109 111 118 126 138 142 146 149 153 156 162 176 186 198 202
+Q ins#n1:not(:nth-child(2n+1 of span + ins, div.a) *[class="x y"] ~ ins.big-one), section[class$="x" i] + *:not(*:empty *:nth-child(odd) ~ *) div
+A 171 173 185
+H <!DOCTYPE html><body>
+Q section:empty ~ div:nth-child(n of q:nth-child(3 of span + ins, ins:nth-of-type(2)) ins.c:nth-last-child(-n+2) div, span ~ ins#n4), section:first-of-type ~ q
+A
+Q section:not(ins:has(section.big-one) ~ div:has(~ section > span #n3)[id$="x"])
+A
+Q * ~ *
+A 2
+Q [class|="Zed"] + section:nth-child(n) ~ div[id$="x-y"]
+A
+Q span ~ :has(+ ins:empty[id] + ins)
+A
+Q div:empty > q span
+A
+Q section, ins#n3:nth-of-type(n) > #n1 + ins:nth-child(even of *.big-one)
+A
+Q ins
+A
+Q q
+A
+Q span[title$="Zed" i][title], section:last-of-type section
+A
+Q div + * > q
+A
+Q ins ~ div:nth-child(2 of :nth-child(n), section#n2[id~="xyz"])[id|="Zed" i]
+A
+Q section:nth-last-child(3n - 1) + ins
+A
+Q section.big-one
+A
+Q ins, * div#n1 > section:first-child
+A
+Q section
+A
+Q ins:nth-of-type(+2n)
+A
+Q q > :not(*:has(+ *) ~ div) ins:only-of-type, ins
+A
+Q div
+A
+Q ins
+A
+Q ins + #n1
+A
+Q section ~ :nth-child(-2n+5) > ins[class~="xyz" i], span ~ *:has(+ div:nth-child(+2n of div:nth-of-type(2n+1), q))
+A
+Q ins[class|="x y"]
+A
+Q span
+A
+Q ins + *
+A
+H <!DOCTYPE html><body>
+Q [title="" i] div[title$="x" i], :has(> *:has(.a > .big-one)) > ins
+A
+Q *[class].b, div.big-one
+A
+Q ins, div:has(div:is(span#n4.b ~ div[title$="Zed"]).big-one) > section.big-one
+A
+Q section:nth-child(n) ~ span:last-child, ins[id^="xyz" i] > div:where(q[class|="Zed"]#n4):only-child + *
+A
+Q span:nth-last-child(+2n) + :nth-last-child(3n - 1)
+A
+Q :nth-of-type(+2n)
+A
+Q span + q
+A
+Q [class*="Zed" i], span:nth-child(-2n+5 of *[id~=""]:nth-child(odd of *[rel|="x" i].a) div ~ q[title^="Zed"][class]) > ins > q:nth-last-of-type(even):has(~ q)
+A
+Q ins ~ q#n4
+A
+Q :nth-child(-n+2 of ins span) ~ q, [id^="xyz"]
+A
+Q section
+A
+Q q:last-of-type
+A
+Q [title="x-y"]
+A
+Q ins:nth-last-of-type(+2n):not(span:has(~ span ~ section.c + ins:last-child) span.big-one, ins) > q
+A
+Q section ~ ins
+A
+Q section[rel$="Zed"]:has(~ :empty *:is(span.b[rel^="x-y" i] + ins.c[rel~="Zed" i] ~ span[rel="x-y"][rel$="x-y"]).b ~ div) ins
+A
+Q ins.big-one ~ ins:nth-of-type(odd) section
+A
+Q ins.c
+A
+Q span > q
+A
+Q :not(* ~ section.a:where(ins, span:last-of-type) span:is(*[id="x"]).c) > div[rel^="xyz" i]
+A
+Q ins:nth-child(-2n+5 of [id^="x-y"] section[class$="xyz"]) + .big-one + span.a:nth-last-of-type(+2n)
+A
+Q ins:nth-last-child(2n+1):nth-child(n of section + div + section[class="x y" i][id="" i]), :nth-child(even of :is(span, ins ~ *.a span.big-one) ~ .c) > ins:nth-of-type(-2n+5)
+A
+Q :nth-of-type(2n+1) > span
+A
+H <!DOCTYPE html><body><span class="b" rel="x y"><span class="a"><span class="a b"><div class="a big-one"><q></q><div class="c b" id="n2"></div></div><!--note--><span><div></div></span></span><q><!--note--><section class="a big-one" title="xyz">word<div></div></section><q></q></q><ins><ins class="c b" title="x-y"><span></span><div></div></ins><section class="a"><ins class="c b" title="x" rel=""></ins><q title="x-y" rel="x y"></q><ins></ins></section><div class="c"></div><ins class="b" id="n4"><span class="b" id="n4" title="xyz"></span><div class="a"></div></ins><span class="big-one b" title="Zed"><section class="b big-one"></section></span></ins></span><ins class="big-one c" id="n4" rel="x y"><!--note--></ins><q><span class="big-one"><span class="a b"><q class="a"></q><section class="c b" rel="xyz"></section><div class="a b"></div></span><div class="big-one"><!--note-->wordword</div><span class="a" id="n2"><q></q><span rel="Zed"></span><section></section></span></span><!--note--></q></span><section class="a big-one"><q class="a" title="x y"><div class="a b" title="x" rel="xyz"><ins id="n1"><span class="a big-one"></span><div class="b" title="xyz"></div>word</ins><!--note--><section rel=""></section></div><ins class="big-one a" title="x-y"><span class="c" rel="xyz"><q class="a" id="n1"></q><div id="n2" title="xyz"></div><q id="n1" title=""></q></span><span><!--note--><div></div><ins class="c" id="n4" rel="xyz"></ins></span>word<q class="big-one"><div title="Zed"></div><ins id="n2" rel=""></ins></q><span class="c" title="xyz">word<div></div></span></ins><ins class="a big-one"><q class="big-one a"></q></ins></q></section>
+Q section.b:nth-child(-2n+5 of .b, :has([class~="Zed"] + span.a)) q
+A
+Q section.b[class="Zed" i] + ins
+A
+Q span div
+A 6 8 10 13 18 23 26 35 36 51 54 60
+Q *:has(> q q + span)
+A 3 41
+Q div:only-child
+A 10 13 60
+Q div, q
+A 6 7 8 10 11 13 14 18 21 23 26 30 33 35 36 38 42 43 46 50 51 52 54 56 57 60 62
+Q *.c[id*="xyz" i]
+A
+Q q[title*="Zed"].a, q
+A 7 11 14 21 30 33 38 42 50 52 56 62
+Q :has(+ span:has(+ [class="x y"]):nth-child(-n+2 of section.big-one.big-one > div[title^="Zed"] + div.big-one))
+A
+Q * q[title]:where(*:first-child + [rel*="x-y"] > ins:is(*[rel$="xyz" i]):nth-child(+2n of :empty), *)
+A 21 42 52
+Q [class$="x"] + ins#n2 section:nth-child(3n - 1 of ins:not(section#n1))
+A
+Q div ~ ins.a
+A 48 61
+Q span > q
+A 11 30 33 38 50 52
+Q ins #n4
+A 24 25 55
+Q div > q[rel^="x-y"]:has(~ ins)
+A
+Q div:where(span)
+A
+Q span:nth-child(2 of div)[rel*="x y" i], span .a
+A 4 5 6 12 19 26 32 33 35 37 50
+Q :last-of-type ~ *:has(> ins:nth-last-of-type(3n - 1))
+A 15
+Q ins, ins#n4
+A 15 16 20 22 24 29 44 48 55 58 61
+Q :has(section) + *.a, :nth-child(2 of ins)
+A 22 24 41 48 61
+Q q + q:has(*:nth-of-type(3n - 1) span:nth-last-child(odd):nth-child(3n - 1 of .a div)), div[id~="x-y"]
+A
+Q div[rel|="x-y"][title|="x y"] ~ .c
+A
+Q div
+A 6 8 10 13 18 23 26 35 36 43 46 51 54 57 60
+Q span ~ .a
+A 26 37 41
+Q span + ins
+A 29
+H <!DOCTYPE html><body><ins><span title="Zed"></span><div id="n2" title="x-y"><div title="">word<section><ins class="c" id="n1"></ins><ins class="a"></ins></section>word</div><section class="b a"><q class="c" id="n3"></q><span><span rel="x-y"></span><div></div><ins class="b" title="x"></ins></span>word<span></span></section><!--note--></div><q class="big-one" id="n2"><ins class="a big-one" id="n2"><ins class="b c"><span class="b"></span><ins></ins></ins><ins id="n2" rel="x"></ins><q rel=""><ins class="big-one a" id="n3"></ins></q><q rel="x y"></q></ins><div class="big-one" title="Zed"></div>word</q>word</ins><q class="a" id="n1"><span class="a c"><q class="big-one c" title="x"><q class="c" id="n4" title="Zed"><ins class="a" title=""></ins><section class="big-one" id="n1" rel="x"></section></q><section><!--note--><section class="c"></section></section><span title="x-y" rel="Zed"><q id="n2"></q><ins class="big-one" title="" rel="x-y"></ins></span><q><div></div></q><ins></ins></q><ins class="b" title="Zed"></ins></span></q><section class="a" title="x-y"><section><ins><div class="b big-one" id="n2" title="x"><!--note-->word</div><q title=""><q class="a" title="x"></q>word</q></ins><q class="big-one c" title="x-y"><q class="a" title="Zed"></q><q><span class="b a"></span>word</q><!--note--></q>word</section></section>
+Q ins
+A 3 8 9 15 18 19 21 22 24 31 37 40 41 44
+Q :nth-child(3 of *:is(div.b:only-child + * span)) ~ *
+A
+Q ins ~ :only-child, ins
+A 3 8 9 15 18 19 21 22 24 31 37 40 41 44
+Q div q, ins *:where(*.c, section.b[class|="x"])
+A 8 11 19
+Q q + span:nth-child(+2n)
+A 12
+Q section + span:nth-last-child(2n+1) q
+A 36
+Q section > :where(section q.big-one, section + q.a) > span[class*="xyz" i]
+A
+Q *[rel="xyz"].big-one
+A
+Q *:where(span > q:empty:only-child)
+A
+Q .c
+A 8 11 19 28 29 30 34 48
+Q * div
+A 5 6 14 26 39 45
+Q div:where(span:nth-last-of-type(-2n+5)#n3):nth-child(-2n+5 of :nth-child(odd of section > span, ins[id~="xyz" i] ~ q.b[class$="Zed"] section) *[rel^="xyz"] + ins:where(section.c.a, ins).a) + q.a
+A
+Q div:only-child:has(~ ins[id^="x" i] + q:not(q[rel$="x y"])), div *:nth-child(+2n of div:nth-child(2 of span) q[class|="x y" i] + q:first-child) ~ ins:nth-of-type(+2n):is(:nth-last-of-type(-n+2), section + :nth-child(3n - 1 of div.a.big-one, div:first-of-type:empty))
+A
+Q #n4, q:nth-last-child(n)#n1
+A 27 30
+Q div[id|="x y"]:nth-child(odd of span:last-child), div.b:has(~ span > div[rel$="x" i] > ins)
+A
+Q ins, q[class|="" i]
+A 3 8 9 15 18 19 21 22 24 31 37 40 41 44
+Q ins.a[title] ins[class], ins
+A 3 8 9 15 18 19 21 22 24 31 37 40 41 44
+Q ins[class|="Zed"]:nth-child(-n+2 of *:not(span.big-one[id*="x"], .b) ins#n1), div[rel~="xyz" i]:first-of-type
+A
+Q div:nth-of-type(-n+2).big-one + .b
+A
+Q section[rel$="xyz" i]
+A
+Q ins
+A 3 8 9 15 18 19 21 22 24 31 37 40 41 44
+Q div
+A 5 6 14 26 39 45
+Q :nth-child(-2n+5 of q#n4) > div
+A
+H <!DOCTYPE html><body><section title="x-y" rel="xyz"></section><q id="n1" title="Zed"><ins id="n1" title="x-y"><section class="b" title="x"><q><span></span></q><q class="big-one"></q><!--note--><!--note--><span class="big-one" rel=""></span></section><ins class="big-one" id="n1" rel="x"></ins><section class="a" rel="Zed"></section><ins class="b" title="Zed"><section id="n1"></section></ins><!--note--></ins><span class="big-one">word<!--note--></span><div class="b c" title="x y"><q class="c big-one"><q><q class="c"></q></q></q><!--note--></div><div class="c"><section><ins class="b a" rel="xyz"></ins><div title="Zed"><ins></ins><ins class="c" id="n2" title="x-y"></ins><div id="n2" title="Zed"></div></div></section><div>word<q class="c a"><span></span></q><section class="a big-one" title="Zed"><span rel="x-y"></span></section></div></div></q><q class="b c" title="Zed" rel=""><span class="c"><div class="a b"><q class="b"></q></div></span><!--note--><ins class="a big-one"><section id="n3"><ins rel="Zed"></ins><!--note--><div class="c b" id="n1"><div title="xyz"></div><div class="b a"></div></div><section title="" rel="x y"></section><q class="c big-one" title="Zed"><ins class="a" id="n1" title="x y"></ins><!--note--></q></section><!--note--><section id="n1" rel="Zed"><ins class="a b" title="" rel="x"><!--note--><div></div><ins></ins></ins>word<section></section></section>word<!--note--></ins>word<span class="a" id="n2" title="x-y">word</span></q>
+Q span
+A 8 10 15 29 31 33 50
+Q div
+A 16 20 23 26 27 34 39 40 41 47
+Q #n4, :nth-child(3n - 1 of section[id|="x y" i]) > span:only-of-type
+A
+Q ins.a:where(ins) ~ ins ~ section, :nth-child(2)
+A 2 4 9 11 15 23 25 27 30 36 39 41 45 48 49
+Q div#n3
+A
+Q :has(> *:first-child.a ~ section#n4) section
+A
+Q q:only-of-type:nth-of-type(-n+2), span:first-child
+A 8 17 18 19 28 29 31 33 35 43
+Q ins
+A 5 11 13 22 24 25 36 38 44 46 48
+Q *.c > q[id] ~ *
+A
+Q ins:has(> .c ~ div#n4.b):has(#n3 + div#n3) > *
+A
+Q span#n1[title*="xyz"], span.big-one
+A 10 15
+Q div ~ span:first-child ~ section:where(q:empty.a ~ ins.c#n2 span.a, #n4)
+A
+Q *.b, span ~ section:has(~ div ~ ins):nth-of-type(even)
+A 6 13 16 22 32 34 35 39 41 46
+Q section:nth-last-of-type(odd) + ins > :first-of-type, *:has(:nth-child(2 of *:nth-last-child(2) ~ section.c, ins div#n1.c) + ins#n3).a + q
+A 14
+Q ins:only-child > q > :nth-child(2n+1 of q:has(~ q) + ins > section:has(ins.a.c)), q
+A 4 7 9 17 18 19 28 32 35 43
+Q q ~ :nth-of-type(even) ~ div[rel~="" i]
+A
+Q :where(q div[id^="x y"] *, *:not(ins:only-of-type:last-of-type + div.big-one:nth-child(n), span.c span.c.c ~ q) + ins:nth-last-child(+2n)) + div
+A 26
+Q .c + section > *, span:has(~ div:only-child.c div.c + ins#n4)
+A 31
+Q section:nth-of-type(2n+1) > ins[id] ~ *:empty
+A
+Q section:nth-last-child(2)[title^="x-y"] > q:first-child#n1 ~ *.big-one
+A
+Q ins ~ span:has(+ .a).b, *:only-of-type[rel*="Zed"]
+A 38
+Q ins > *:nth-child(3 of :only-child + div), *.a ~ ins#n4 section:not(q[id*="x y"]:nth-child(2 of .big-one, * + q.big-one#n4) ~ section.c > span.b)
+A
+Q *:has(+ *:not(* span:empty, span.b))
+A 1 3 4 5 6 7 11 12 15 16 21 22 24 25 28 33 36 37 38 39 40 42 46 47
+Q :not(span span.big-one, section.a.b ~ ins) > span.a
+A 50
+H <!DOCTYPE html><body><!--note--><ins title="Zed"><q class="c big-one" title="x-y"></q><span><div class="big-one" id="n3"></div><section class="b"><section rel="xyz"></section>word<div><div></div></div><span><q rel=""></q></span></section><section class="b"><!--note--><q class="c big-one"><section class="b" rel="x-y"></section><span></span></q><span rel="Zed"><!--note--></span></section><ins id="n4" rel="x y"><span class="b" id="n3" title="x y"><div rel="x"></div></span><span id="n3" title=""><span></span><span class="a c"></span>word</span></ins><ins class="b" id="n2" rel="x y"></ins></span></ins><section><span><section><q></q><section class="c big-one" rel="x-y"></section><q></q><section><section class="c a" title="x"></section><div title="x y"></div><ins class="c" rel="Zed"></ins></section></section><section><section class="b"><q class="big-one"></q></section><ins class="big-one"><div id="n2" title="xyz"></div><span class="a big-one" title="x y"></span></ins><span id="n1" title="x y" rel="x">word<span class="big-one c" title="Zed"></span></span><q title="xyz"><q class="big-one b"></q><div></div></q><section id="n3"></section></section><q rel="x-y"><div><span class="big-one b"></span><span class="b"></span></div><span class="big-one c">word<div></div></span><!--note--><section class="b"><q class="a c" id="n3"></q><div class="b" title="x-y"></div><div></div></section><section><ins title="x"></ins><ins class="b c"></ins><div title="x"></div></section></q></span><ins><div class="c"><q><ins class="big-one c"></ins><span id="n1" title=""></span></q></div><section class="a" id="n3"></section><q class="big-one a" title="x-y" rel="x-y"><q><section class="b c" rel="x"></section><div class="c"></div></q><div class="big-one"><!--note--><ins class="b c" title="x-y"></ins><q class="big-one c" id="n4" title="xyz"></q></div><ins class="c" title="xyz"><div rel="x"></div><div title="x y"></div></ins><!--note--><div title="" rel="Zed"><q></q><div class="a c"></div><section class="a b"></section></div></q>word</ins><section><q><ins class="b a"></ins><div class="a" rel="x"></div></q><ins class="big-one a" id="n2"><ins rel="xyz"></ins><span class="c b" id="n4"><q class="a"></q><q title="x-y"></q></span><span id="n3"><ins></ins><span class="a c" id="n1"></span><ins></ins></span><section></section></ins></section><!--note--><!--note--></section>
+Q div.c:nth-child(2n+1 of ins[title$="x"]) + div:first-of-type
+A
+Q div
+A 6 9 10 20 33 39 45 48 52 55 56 60 62 70 71 75 76 77 79 84
+Q div:nth-child(3 of span)
+A
+Q span
+A 5 11 16 17 19 21 22 23 26 40 41 42 49 50 51 65 87 90 92
+Q q:empty:has(+ :last-child + ins.c:nth-last-child(n))
+A
+Q *:empty
+A 1 4 6 8 10 12 15 16 17 20 22 23 24 28 29 30 32 33 34 37 39 40 42 44 45 46 49 50 52 54 55 56 58 59 60 64 65 66 69 70 72 73 75 76 78 79 80 83 84 86 88 89 91 92 93 94
+Q section > q.big-one + ins:is(section.a ~ div ins:has(> span:last-of-type))
+A
+Q q:nth-child(3 of div#n3 ~ *:not(section.big-one):last-of-type)
+A
+Q * span ~ ins:last-of-type
+A 61 93
+Q #n1 > *, q.a > *
+A 42 68 71 74 77
+Q ins:first-child[id$="x"]
+A
+Q div[rel|="xyz"] > section[id~="x y" i]:nth-child(-n+2 of section:nth-last-child(2))
+A
+Q section ins:last-of-type:nth-of-type(3), ins
+A 3 18 24 34 38 58 59 61 64 72 74 83 85 86 91 93
+Q span:first-child q + *#n3#n3
+A 46
+Q .big-one ~ :nth-child(3 of ins#n3 > section) + *.big-one
+A
+Q *.big-one
+A 4 6 14 29 37 38 40 42 44 49 51 64 67 71 73 85
+Q q:nth-child(n)
+A 4 12 14 28 30 37 43 44 47 54 63 67 68 73 78 82 88 89
+Q span ~ q:where([id~="x y" i])
+A
+Q [rel*="x y" i] ~ span.b[class], div:nth-of-type(2)
+A 56 76 77
+Q span
+A 5 11 16 17 19 21 22 23 26 40 41 42 49 50 51 65 87 90 92
+Q div:empty
+A 6 10 20 33 39 45 52 55 56 60 70 75 76 79 84
+Q ins, q
+A 3 4 12 14 18 24 28 30 34 37 38 43 44 47 54 58 59 61 63 64 67 68 72 73 74 78 82 83 85 86 88 89 91 93
+H <!DOCTYPE html><body><div title=""><div><div class="c b" id="n3" title="Zed"></div><div class="c big-one" title="x" rel="xyz"></div><div class="big-one"><span class="b" id="n4" rel="Zed"></span><span id="n4" title=""><ins class="b" id="n4" title="x-y" rel="xyz"></ins></span><span class="c"><section class="big-one"></section><q title="x-y"></q></span><ins id="n2"><q></q><!--note--></ins></div><!--note--></div><span class="big-one a"><div class="c" id="n4"><q><q class="c big-one" title="Zed"></q></q>wordword</div><ins class="c" title="" rel="x"><ins></ins><div class="c" id="n2"><q class="a" title="xyz"></q><span class="b a" id="n2"></span></div><span>word<section></section><ins class="c"></ins></span>word</ins><!--note--></span></div><q class="big-one"><!--note--><span class="a"></span><span id="n4"><!--note--><q title="Zed"><ins class="a"><q class="c"></q><div class="a" title="Zed" rel="x"></div>word</ins><div rel="Zed"><ins title=""></ins><div class="big-one c"></div></div><span class="a big-one" rel="Zed"><div class="big-one"></div>word<section class="b a" title="x-y" rel="x"></section></span><!--note--></q></span></q><ins id="n1" title="xyz"><span id="n3"><span class="c" title="x-y"><q></q><q class="c" id="n1" title="Zed" rel="x y"></q><ins class="c a" rel="Zed">word<section></section></ins></span><q><q class="big-one c" rel="x y"><section title="x-y" rel="x-y"></section></q><ins><section class="big-one"></section><div></div></ins><section id="n1" rel="x-y"><q id="n4" title="x" rel="xyz"></q><ins></ins></section><div><ins></ins><ins class="big-one b" rel="x y"></ins></div></q></span><div class="b" id="n3"><span rel=""><q class="a c"><div></div><ins class="c b"></ins><ins id="n1" title="xyz"></ins></q><span id="n1"><q class="b c"></q></span><section class="a big-one"><section class="b big-one"></section><div class="c"></div><q></q></section><!--note--></span>word<div id="n2" rel="Zed"><q class="big-one a" id="n3" title="x"></q><q id="n1" rel="x"></q><ins class="big-one" id="n3"><section class="b a" id="n3"></section><section></section></ins></div><ins class="big-one">word<section class="a" title=""><section class="b c" id="n3"></section></section><section id="n2" title=""></section><ins class="c"></ins></ins></div><div><span class="a" id="n4"></span><section rel="Zed"><section title="xyz" rel=""></section>word<q title="x y"><ins class="b"></ins>word<q class="b" id="n2" title="x y" rel="xyz"></q></q><!--note--><section class="c a"><div title="x y"></div>word<span></span></section></section><div><span class="big-one b" title="x y"><section class="b" id="n4" title="Zed" rel="xyz"></section><ins></ins><section rel="x-y"></section></span><section><section></section><div></div></section><div></div><span class="c" rel="xyz"><q class="big-one" title="x y" rel="Zed"></q><section class="c"></section></span><ins class="b" rel="x y">word</ins></div><q title="x" rel="x y"><section></section><section title="x-y"><ins></ins>word<ins></ins></section><span title="xyz"><section class="a"></section><div class="big-one"></div><q class="a"></q></span></q><section id="n4" title="Zed"><q></q></section></div></ins><q title="x">word<ins><q id="n2" rel="x y"><ins class="big-one c" id="n1"><div class="a" title="x-y"></div></ins><div><!--note--></div><q></q><section><div class="a"></div><span></span><ins class="big-one c" title="xyz"></ins></section><span id="n1"><q class="b"></q>word</span></q><q title="x"></q>word</ins><q class="c big-one" title="xyz"><section class="big-one a" id="n1"><section></section><div title="x-y"><section></section></div><ins class="c"><span title="x y"></span></ins></section><ins class="c b" id="n3"><div class="b big-one"><ins></ins></div><ins rel="xyz"></ins><div><span id="n3"></span><!--note--><section id="n1" title=""></section></div><div class="c b"><ins class="b big-one"></ins></div><div class="c"></div></ins><span><section><span class="big-one"></span><span class="c a"></span>word</section><q title="xyz"></q>word</span><q class="a"><!--note-->word</q></q><section class="c b"><q title="x-y"><div rel="x-y"><span></span><span class="big-one" title=""></span></div><section class="big-one"><section class="c"></section></section><q rel="x"><span></span><section class="c" title=""></section><div class="b big-one"></div></q><ins class="b big-one" id="n1"><span></span>word<span class="c" id="n4"></span></ins><section><!--note--></section></q><section class="c a" id="n1"></section></section><q>word<!--note--></q></q><span title="x"></span>
+Q *:where([id] + q[id$="x-y"]#n1 + *:has(span)):where(:nth-child(3 of span.b.c, * ~ ins.b span) > q:empty:first-child div.c, div ~ *:nth-child(-n+2)), span.b:where(q:has(> div.b.a).big-one q) > [title$="x"]
+A
+Q q
+A 13 15 18 19 23 28 31 33 44 45 48 49 55 62 67 71 73 74 87 89 103 106 114 116 117 119 123 129 130 131 152 153 155 161 170
+Q q *
+A 19 29 30 31 32 33 34 35 36 37 38 39 40 49 50 51 52 53 54 55 56 57 58 59 63 64 65 88 89 107 108 109 110 111 112 113 114 118 119 120 121 122 123 124 125 126 127 128 129 130 131 132 133 134 135 136 137 138 139 140 141 142 143 144 145 146 147 148 149 150 151 152 153 154 155 156 157 158 159 160 161 162 163 164 165 166 167 168 169 170
+Q #n1 ~ .a
+A 46 68 153
+Q div:not(:nth-child(+2n of [rel] + span.b ~ section, ins.big-one) *:has(> div)):where(q:nth-of-type(3n - 1), section[class|="x y"] ~ ins ~ *#n1[id^="Zed"]) span.a:where(span#n1.b + span.a ins:has(> div.big-one), div > ins:nth-last-of-type(2n+1) > *)
+A
+Q q
+A 13 15 18 19 23 28 31 33 44 45 48 49 55 62 67 71 73 74 87 89 103 106 114 116 117 119 123 129 130 131 152 153 155 161 170
+Q *:is(section.a.c div.c + :nth-child(even of q[class^="Zed"].big-one > *.a), ins:last-child.c), div
+A 3 4 5 6 7 17 20 22 27 34 35 37 39 46 53 57 60 63 70 72 82 83 91 93 100 101 113 121 122 125 127 134 136 139 142 145 147 156 164
+Q ins:has(> section#n4) + *:nth-of-type(3n - 1)#n4, section
+A 12 26 40 47 50 52 54 68 69 76 77 79 80 81 85 86 90 95 97 98 99 104 107 108 112 115 124 132 133 135 144 149 154 159 160 163 168 169
+Q ins ~ q
+A 89 117 123 131 153 170
+Q .a span[title], :has(+ ins.c.a ~ q) > span:empty ~ *[id]
+A 137
+Q q
+A 13 15 18 19 23 28 31 33 44 45 48 49 55 62 67 71 73 74 87 89 103 106 114 116 117 119 123 129 130 131 152 153 155 161 170
+Q section span.a > q, div > div:nth-child(-2n+5 of div + section:not(*), :empty)
+A 5 101
+Q section:empty[title~="xyz"], *[class$="x"] section.a#n3
+A 86
+Q span:nth-child(odd of ins[id|="xyz"])
+A
+Q :has(~ *) > ins#n3
+A 75 138
+Q span:nth-last-child(even):empty, [id~=""] > :nth-last-child(3n - 1)
+A 8 29 126 143 150 157 166
+Q span:nth-child(-n+2 of q:has(section[rel*="x-y"]:empty)), :not(span:has(+ span.big-one.b *):is(q.b[rel="Zed" i])) ~ *[title|="xyz"]
+A 41 65 111 127 131 152
+Q ins ~ ins:only-of-type
+A
+Q [rel$="x" i]
+A 20 34 40 74 161
+Q span.a ~ *
+A 30 85 93 106 115
+Q span[title^="x-y"][rel$="xyz"], q span:first-of-type
+A 29 38 111 126 128 137 143 148 150 157 162 166
+Q [rel*="x y"], q#n3
+A 45 49 59 73 105 106 119
+Q div:nth-child(odd of section:has(~ div[class$="x-y"].c)), ins span:nth-child(2 of section):not(:first-child)
+A
+H <!DOCTYPE html><body><ins class="big-one b" id="n1" title="x">word<q rel="x y">word<span class="c b" title="x"><section title="x y"><section class="c"></section><section class="c b"></section></section><q class="c a"></q><div class="c b" id="n2" rel="x"></div><span class="a c"></span><section><section class="big-one" id="n3"></section><ins class="a"></ins></section></span><section><ins class="a" id="n2"><ins rel="x-y"></ins><!--note--><ins class="a"></ins></ins><div id="n4"><ins></ins><q id="n4"></q><section rel="x-y"></section></div></section></q><div class="big-one" title="x y"></div></ins><q><div><span class="b" title="x-y"><span><section id="n1"></section><ins id="n4" title="x y"></ins><q class="a" id="n4" title="x-y"></q></span></span><q id="n2">word<section class="c"></section><div class="a"><div class="a" title="xyz" rel="xyz"></div></div><section class="b" rel="xyz"><!--note--><span class="big-one" title="x-y"></span><span class="b big-one" id="n2" title="x y"></span></section><div class="a big-one" rel="xyz"></div></q><q class="big-one"></q></div><ins class="big-one a" title="Zed">wordword<q class="big-one c"><div class="b" rel="Zed"><span></span><span title=""></span><div class="big-one" id="n4"></div></div></q></ins><section id="n4"></section><section class="big-one">word<section class="c" id="n2" title="x y"><ins class="big-one"></ins><section class="b" title="" rel="x"><span></span><!--note--></section></section><span class="a c"><div class="b c" id="n1" rel="x-y"><div class="a big-one"></div><q></q><div></div></div></span></section></q><div><section class="c big-one">word<span class="b"></span><ins title="x-y"></ins><span id="n2"><q title="x y"><div></div><div></div></q><div id="n1" title="xyz" rel="xyz"><section title=""></section><section class="a" title="x"></section><div class="a" rel="x"></div></div></span><ins id="n2"><ins title="x"></ins>word</ins></section><span class="b big-one" title=""><section id="n2"><q><div class="c" title="xyz" rel="xyz"></div></q><span class="c a" id="n4"><ins title=""></ins><!--note--></span><!--note--><span class="a b" rel=""><ins class="c b" id="n2" title="x-y"></ins><section class="big-one" id="n4" title="xyz" rel="Zed"></section></span></section>word<div class="c big-one"></div><section class="big-one" rel=""></section></span><ins><ins></ins>word<span class="b a"><span class="c a" title="Zed" rel="x y"><q title="xyz"></q><span id="n1"></span><ins class="a c" rel="x"></ins></span></span><q title="x"><span title="Zed"><div class="b c"></div></span>word<section></section><section><ins></ins><q></q></section></q></ins></div>
+Q section
+A 6 7 8 12 13 15 22 28 32 35 46 47 48 50 58 66 67 72 79 81 92 93
+Q q span.b
+A 5 26 37
+Q section section:empty, [id|="x-y"] ~ *:nth-of-type(-2n+5):nth-child(n of span > ins:is(span, q))
+A 7 8 13 22 66 67 79
+Q span:only-child > div:first-child[id~="xyz"]
+A
+Q div.a
+A 33 34 38 54 68
+Q span.b:nth-child(2 of q:is([rel~=""] > * + q.big-one):where(section + *), .big-one)
+A 37 71
+Q span, span
+A 5 11 26 27 36 37 43 44 51 52 59 61 71 75 77 84 85 87 90
+Q div + :nth-child(3n - 1 of span:not(span[id*="Zed"]).a) :nth-last-child(2), :has(> ins ~ ins ~ div:nth-child(2 of ins + q ~ *)) > q:last-child
+A
+Q q:nth-child(+2n of .c) div.big-one.c
+A
+Q #n1 ~ section:last-child
+A
+Q q, *.big-one.a
+A 4 9 21 24 30 31 38 39 40 41 54 55 62 73 86 89 95
+Q q ~ q
+A 39
+Q div:nth-of-type(3n - 1)
+A 38 56 64
+Q span:nth-child(2 of span q#n1) + div:only-child:empty + q
+A
+Q section:where(:nth-last-child(-n+2)) > ins.b, * > [title|="" i]
+A 44 50 66 71 76
+Q span:has(+ ins ~ span:nth-last-of-type(3):where(q.big-one.b ~ .b ~ span))
+A
+Q div[title|="xyz"] *:nth-last-child(-2n+5) + ins
+A
+Q q
+A 4 9 21 24 30 31 39 41 55 62 73 86 89 95
+Q span[id~="Zed"]
+A
+Q ins
+A 3 14 16 17 18 20 29 40 49 60 69 70 76 78 82 83 88 94
+Q q.a div[class$="x"]
+A
+H <!DOCTYPE html><body><q title="x"><!--note--><ins><span title="x y"><section class="b big-one" title="Zed"><span rel=""></span><span></span><span></span></section><q class="big-one c"></q><ins id="n3"></ins><section class="a"><q class="c"></q>word</section><div class="a b" title="x"><span class="c" rel="xyz"></span><!--note-->word</div></span><ins class="b"><div class="a"></div><div title="x y"><section class="a" rel="x"></section><q class="c b" title="xyz"></q><section class="big-one b"></section></div><section class="c b" id="n3"><span class="big-one c" id="n4"></span><ins class="b a" id="n4" title="x-y"></ins><div></div></section><q class="b big-one" id="n4" title="x"></q></ins><ins><span id="n4"><!--note--></span></ins><!--note--><span class="a big-one" title="x"><span class="c" rel="x">word<q title="xyz"></q></span><div class="a" title="xyz"><section class="b" rel="x"></section></div><span class="c" rel="Zed"><span id="n2"></span><ins class="big-one c" title="Zed"></ins><section rel="Zed"></section></span><ins class="a c"></ins></span></ins><span><span id="n3" title="x y"><ins id="n1"><section></section><ins title="x y" rel="x"></ins></ins><section class="b" id="n3" rel="x y"><section id="n1" title=""></section><span class="a" id="n2"></span>word</section></span><span><q title="x-y"><div class="b" title="xyz"></div><section class="b" rel="xyz"></section><ins class="a big-one" title="Zed"></ins></q><div id="n2" rel="Zed"><span rel="Zed"></span><span class="c a"></span></div></span><ins title="Zed"><q rel="Zed"><q class="a" id="n3"></q><div></div></q><div></div><div><section></section><div></div><ins></ins></div><div><div class="b"></div><q class="a"></q></div></ins></span><div class="big-one b" title=""><!--note--><q id="n4" title="Zed"></q><span title="x"><div class="b" rel=""><div class="a b"></div><section id="n2"></section></div><section class="big-one" title="x-y"><section></section></section><ins><ins></ins><span id="n3"></span></ins><q id="n3" title="x y"><div class="a big-one" id="n3"></div><!--note--></q><q class="a c" id="n4" rel="Zed"></q></span><q class="a c"><section></section>word<div class="c a"><ins title=""></ins><div title="Zed" rel="x"></div>word</div></q><ins><ins class="c"></ins><ins id="n2" title="xyz"><span></span><!--note--><div></div></ins></ins></div><span class="c a" title="xyz"><span class="c"><ins title="x-y"></ins><ins id="n2" title="x"><q class="a"></q></ins><span rel="xyz">wordword<section></section></span><div><div id="n1" title="xyz"></div><ins class="c"></ins></div></span></span></q><section class="c" title=""><span class="c big-one"><span class="c a"></span><section id="n1" title="x"><!--note--><q></q><ins title="x y"><q></q></ins></section></span><span class="c" title="x-y"><section><section rel="xyz"><!--note--></section><section></section></section><div class="b"><ins class="a"></ins><div class="b big-one" id="n2" rel="x y">word<span class="c" title="" rel="x y"></span></div></div><q id="n2"><ins class="c a"><ins class="big-one"></ins>word<span></span></ins><div rel="x"><div class="c"></div><q class="a b"></q></div><ins class="big-one"><section></section><q title=""></q></ins><div class="big-one a"><span id="n3"></span><div class="c big-one" id="n4"></div><ins class="b"></ins></div></q></span><span></span><q class="a"><ins class="c" title="x"><section class="a" title="x" rel="xyz"></section><div><ins class="c b" rel="x y"></ins></div><q class="c" rel="x y"><ins id="n4" rel="x"></ins><q></q></q></ins><!--note--><ins class="c a"><section><!--note--><span class="big-one"></span></section></ins></q></section><section class="big-one" title="x y">word<q class="a" id="n1" title="x y"><section class="a"><span title="x"><!--note--><section></section></span><q class="big-one" title=""><!--note--></q><span class="c big-one">word</span></section><div class="a"><section class="big-one" id="n3" rel="xyz"></section><div class="big-one" rel="x-y"><span class="b" id="n1" title="x"></span><!--note--></div></div><span><span title="Zed"></span><q class="a" rel="x"><q rel=""></q><section class="b"></section><ins></ins></q></span><div class="c"><section title="Zed" rel="xyz"><span class="a" rel=""></span>wordword</section><section id="n3" title="x"><q class="a" id="n1" rel="x-y"></q><div class="big-one a" id="n1"></div></section>word</div></q><ins title="xyz"><section rel="x y"><q id="n4" rel="x y"><ins class="big-one" rel="x-y"></ins><ins rel="x"></ins></q></section><ins class="a"><div><span class="a b"></span><div class="a big-one" id="n4" title="x y" rel="xyz"></div><span class="b big-one"></span></div></ins></ins><section title="x"><ins title="Zed"><q class="a big-one"><span class="big-one b"></span><q title="x y"></q><section class="c" id="n2"></section></q></ins></section><ins><section class="big-one"><div id="n2" title="x"><ins rel="x y"></ins><span title=""></span></div><span class="a c"><div></div><ins></ins><q class="big-one"></q></span><ins class="big-one" title="xyz" rel=""><div rel="x y"></div><div class="big-one" title="x-y" rel="x"></div><section title=""></section></ins><!--note--></section><ins rel=""><ins class="big-one">word</ins><section class="c" id="n4"><div class="c a"></div><div></div><span></span></section></ins><q class="a c"><span class="b" id="n1"><span></span><section></section></span><q rel="x"><q class="big-one"></q><span class="big-one" title="x"></span><ins class="c a" id="n2"></ins></q><!--note--></q><ins class="big-one b" title="x y"><span><section title="x"></section></span><q class="b a"><!--note--><section class="c"></section><q class="big-one" id="n4"></q></q><ins class="big-one" id="n4" rel="x y">word<!--note--><q></q></ins></ins><ins class="c" rel="Zed"><span class="big-one" title="x-y"></span><ins><!--note--><div></div></ins><span class="c big-one" id="n1"><!--note--><section class="a"></section><div class="c b"></div></span><section class="c"></section></ins></ins></section>
+Q :has(:is(:last-of-type > div[rel|="Zed" i]) ~ span[id~="x" i])
+A
+Q ins#n2 + section[rel~="Zed"].a, *[rel~="x y"] q#n4.a
+A
+Q *[class~="xyz" i], q:is(div ~ q *:is(*.big-one ~ .big-one, div)):not(section:not(span[class], section + span span[rel|="x y"])) ~ q.c
+A
+Q :has(+ [rel="xyz"] ~ q:nth-last-of-type(odd):first-child) > *
+A
+Q q, *#n3 + ins#n2
+A 3 10 13 20 26 31 48 56 57 66 68 78 80 81 95 105 107 116 122 125 131 136 138 143 147 155 156 163 167 177 179 189 200 204 205 211 213 215
+Q div:nth-child(2n+1) ~ span
+A 91 186 199
+Q ins ins:first-child:where(div + ins#n3.big-one > span:last-of-type)
+A
+Q span:is(:has([class*="xyz"] ~ .b))
+A
+Q q
+A 3 10 13 20 26 31 48 56 57 66 68 78 80 81 95 105 107 116 122 125 131 136 138 143 147 155 156 163 167 177 179 189 200 204 205 211 213 215
+Q span:has(~ q:not(*[rel$="x-y"] section:last-child, *.b ~ ins[id|="x y"] > span:last-child[rel="x" i]) ~ section.big-one#n1).b > :is(q)
+A
+Q q:has(+ span q *:not(q.big-one > q:nth-last-child(2n+1), ins.a > [id*="x-y"])[rel~="xyz"]):nth-child(-n+2 of *)
+A
+Q *:has(~ div + div)#n4
+A
+Q div > ins:nth-last-of-type(-n+2)
+A 63 84 86 100 113 129 135 184
+Q span:where(*).a
+A 29 46 54 91 103 161 172 186
+Q *.b:nth-child(+2n of section ~ q) ~ *.c + q
+A
+Q ins:nth-child(2 of section):nth-child(even of ins, ins) > section, .a
+A 12 14 17 19 24 29 32 38 46 51 54 57 66 71 79 80 81 83 91 95 103 113 117 122 126 131 133 139 143 144 149 155 161 163 164 170 172 173 177 186 197 200 207 211 221
+Q section:first-child.big-one ~ span:not(ins[id$="xyz"][class="x y"]).b span:has(span:not(ins > *#n2.a))
+A
+Q ins ~ *, span:first-child > *:not(:has(~ :first-child)):nth-child(n of :not(ins) ~ q[id]:is(q) ~ ins#n1, #n4 :nth-child(+2n of q.big-one, q ~ section ins) q:nth-child(-2n+5 of section:first-child > div)[title^="x-y"]) > :last-child
+A 12 14 25 27 29 37 39 44 67 77 78 80 85 88 91 94 96 98 114 119 120 123 126 138 139 169 175 181 185 189 196 200 208 216 220 223
+Q *:where(ins):last-of-type
+A 4 11 24 27 36 38 41 43 51 55 63 75 76 84 86 88 94 100 106 113 118 123 129 135 137 139 158 169 170 176 181 184 188 190 195 207 214 216 218
+Q ins > ins:nth-of-type(2) > span.c:has(~ span:has(+ ins ~ [rel|="x"]):nth-child(-2n+5 of section:last-of-type.c .big-one section) + section), .b
+A 6 14 16 20 21 22 24 26 33 44 49 50 65 67 70 71 112 114 122 129 135 152 157 172 174 178 201 208 211 222
+Q q:nth-child(3n - 1 of * ~ div[title~="x" i] ~ q) #n3
+A
+Q div.a.c, ins:last-child[class="x y"] q ~ ins
+A 83 197
+Q div ~ *
+A 18 22 26 34 38 50 51 60 63 64 66 72 73 75 78 80 91 100 116 122 123 126 129 136 153 159 174 186 188 189 190 192 193 198 199
+Q q
+A 3 10 13 20 26 31 48 56 57 66 68 78 80 81 95 105 107 116 122 125 131 136 138 143 147 155 156 163 167 177 179 189 200 204 205 211 213 215
+H <!DOCTYPE html><body>
+Q q ~ *
+A
+Q q.big-one
+A
+Q section[rel*="Zed"]:has(> q > :only-child ins:nth-child(odd of div:nth-last-child(2n+1).a + [rel^="x"]))
+A
+Q q
+A
+Q *:has(~ div ~ div:last-child)#n1 + q:nth-of-type(even)
+A
+Q q
+A
+Q * + q q
+A
+Q #n2
+A
+Q *.big-one.b *, div
+A
+Q div, q.big-one.c ~ span.c + span
+A
+Q ins:is(q).big-one, section ~ span[class="x-y"]
+A
+Q ins:only-of-type[id^="x" i]
+A
+Q span:nth-child(2 of span, q:nth-child(odd of div.a + section))[id="Zed"] ~ span
+A
+Q q:nth-last-of-type(-2n+5) *, :nth-child(-n+2 of q) ~ [title~=""]
+A
+Q [title~=""]
+A
+Q q[title*="x y" i] div section.a
+A
+Q section:nth-child(n of *.a:nth-last-of-type(-2n+5))[class~=""]
+A
+Q ins:nth-child(3 of section:nth-last-of-type(3n - 1)) ~ :nth-child(2n+1 of q:nth-child(odd of ins.c.a, .big-one) ~ section:is(span).c), span
+A
+Q ins:nth-child(n of section#n3[rel|="" i] span:not(q, span span):nth-child(even of div.b q > .big-one))#n2
+A
+Q section.big-one
+A
+Q ins[rel] *, div + div
+A
+Q q, ins
+A
+Q section#n3.a
+A
+H <!DOCTYPE html><body><q><!--note--><div rel="x-y"><span class="b c"><section class="big-one c"><ins rel="x"></ins>word</section><span id="n1"><ins id="n1" rel="Zed"></ins><section></section><section class="big-one"></section></span><span class="c" id="n4"><section id="n1"></section></span><q class="b a" id="n2"></q></span><ins class="b a">word<section title="x-y" rel="x"><span></span><ins class="b a" title="x-y"></ins><span title="x-y"></span></section><ins><!--note--></ins><ins><section class="big-one" title=""></section><ins class="a big-one"></ins></ins></ins><q><ins class="big-one a" id="n3" title="x"><!--note--></ins><span><span></span><q></q><ins id="n1"></ins></span><section rel="x-y">word<span></span><q id="n2"></q></section><span id="n2"><section class="b a"></section></span></q></div><span class="big-one"><ins><!--note--></ins><span><span class="big-one" title="xyz" rel="xyz"><section class="big-one b" title="Zed"></section></span></span><ins rel="Zed"></ins></span><section class="b big-one" title="xyz"><span title="x"><span class="big-one b"><span class="b a"></span><q></q></span><ins class="c"></ins><span><span></span></span></span><ins class="b"><q><section class="b big-one"></section></q><div id="n1"></div></ins>word<ins id="n3"><q class="c"><q title="Zed"></q><q></q></q><section><span title="x-y" rel="Zed"></span><section class="big-one"></section></section><span class="c big-one"><div id="n4" title="Zed"></div></span><span title="xyz"></span></ins><div><div class="a"><q></q></div><span class="c a" rel="x"><ins class="big-one c"></ins><q class="a" id="n4"></q><span></span></span></div></section></q><section><section class="a big-one" id="n3"></section><ins class="a" rel="xyz"><div class="big-one b" rel="xyz"><section class="b" title="xyz"><q title="xyz"></q></section></div><ins id="n2" title="x y"><section title="x y"><ins class="c" title="" rel=""></ins></section></ins></ins><!--note--><ins><span class="a" title="Zed"><ins title="x"><section></section></ins><!--note--></span><q class="big-one" rel=""><section></section><span class="a big-one"><span class="c"></span></span><span title="x-y" rel="x"><ins class="c" id="n1" title="x-y" rel="x y"></ins><section title="Zed"></section><q></q></span><!--note--></q>word</ins></section><div class="a" title="Zed"><!--note--><span title="x y"></span></div>
+Q *#n2 section > ins[id|=""].big-one, ins.a ~ section
+A 30
+Q :has(> div:nth-child(-2n+5 of *, section.c:nth-last-child(-n+2) + section.big-one):is(span, span > span.c) q:has(> ins ins.a)), ins ~ ins
+A 21 40 53 79
+Q span:has(+ ins[id|="Zed"])
+A
+Q span[title^="x"].b
+A
+Q span:empty > q
+A
+Q span:is(q) + *:nth-child(even of *:empty + #n1, q)
+A
+Q q[class^="x-y"], span:nth-child(even of span:only-of-type > [title^="x"] ~ :has(~ *#n4[id^="Zed"] > span.a.b div:empty))
+A
+Q section:has(~ section.a)[class="x"]
+A
+Q ins:not(*#n2.big-one)
+A 7 9 15 18 20 21 23 25 29 36 40 46 49 53 67 72 76 78 79 81 88
+Q ins ~ :only-child + ins:nth-child(-2n+5 of ins[title="xyz"] + span:first-of-type, q.b:nth-last-of-type(odd) > *).c
+A
+Q section:has(~ span#n4:has(+ span.c)) + div[id|=""]#n3, ins
+A 7 9 15 18 20 21 23 25 29 36 40 46 49 53 67 72 76 78 79 81 88
+Q span
+A 5 8 12 17 19 26 27 31 33 35 37 38 42 43 44 47 48 58 60 62 66 69 80 85 86 87 92
+Q section
+A 6 10 11 13 16 22 30 34 39 41 51 57 59 70 71 74 77 82 84 89
+Q :has(~ :has(ins.b.b + span.big-one.big-one) :nth-child(3))
+A
+Q span:has(> ins) ~ *
+A 12 14 30 33 41 49 53 63 83
+Q span
+A 5 8 12 17 19 26 27 31 33 35 37 38 42 43 44 47 48 58 60 62 66 69 80 85 86 87 92
+Q ins.c, .c
+A 5 6 12 46 54 60 66 67 78 86 88
+Q q + section[title="x"], #n1 q
+A
+Q *#n2 + div, span
+A 5 8 12 17 19 26 27 31 33 35 37 38 42 43 44 47 48 58 60 62 66 69 80 85 86 87 92
+Q ins
+A 7 9 15 18 20 21 23 25 29 36 40 46 49 53 67 72 76 78 79 81 88
+Q section.b.b
+A 34 39 41 51 74
+Q ins > ins[id|="Zed"]
+A
+Q ins:has(+ span:has(> section[id=""]) ~ ins:nth-child(odd of [rel|="x"], div[title~="x-y"].a q) ~ :nth-child(2 of ins:nth-child(n) > div.a, section.a)) ins:has(> section), section[title$="x y" i] ~ section
+A
+H <!DOCTYPE html><body>
+Q *:nth-of-type(3n - 1) > *[rel|=""]
+A
+Q q:is(div ~ *:not(q#n1.a q).c)[rel~="x y" i] + section:first-child + ins
+A
+Q ins:nth-child(n of q:nth-child(3 of ins#n4 + *[title*="x y" i] ~ ins.big-one)#n4 div, div section:nth-child(3n - 1 of :first-child .c, .a)), *[rel^="x"]:nth-last-child(-2n+5) ~ div#n4
+A
+Q span, span:nth-child(3n - 1 of *:has(section.c), q#n1:first-of-type)
+A
+Q q ins#n2
+A
+Q div#n1:is(*:has(#n1 + * span[rel^="x-y"]:nth-last-child(even)) + * section:is(ins)), div:nth-child(n of span:nth-child(-2n+5 of span[rel$="xyz" i], div:last-child[title*="x-y" i])[rel^="xyz" i], [rel|="" i] section + *).a
+A
+Q section.a ins[class|="Zed"].c ~ q:nth-last-child(even)
+A
+Q div.big-one
+A
+Q *[class]
+A
+Q section ~ section.b, ins > div[id|="x"]:not(ins:nth-child(even of div:nth-last-of-type(-n+2) ~ section))
+A
+Q * > span, *:is(*.c) > q
+A
+Q div#n1 ~ * span
+A
+Q * ~ section, span:first-child ~ ins
+A
+Q *:nth-child(n of span#n2):has(> .a > *:is(q#n2, *.a.big-one section):nth-last-of-type(even) q[id]:has(> div)) + div.big-one.a
+A
+Q div:is(#n3, q + ins ~ ins.b:nth-child(even))[title^="x-y" i]
+A
+Q span:nth-child(-2n+5 of div ins ~ ins:nth-child(-n+2 of span.a span > div, div[class].big-one ~ div + [title]))
+A
+Q span
+A
+Q :has(div#n3)
+A
+Q * > span
+A
+Q :has(+ ins.c) *:not(div:nth-child(-n+2 of div)), *[class^="x-y"] > q:only-child:nth-last-child(+2n)
+A
+Q section > div > span.b
+A
+Q span + *:where(div:nth-child(odd of section.c q) > ins) + [class^="x y"]
+A
+Q :has(ins[id]:nth-last-child(even) > *)
+A
+Q span.b + [class="Zed"], * > q:nth-child(3 of * :last-child > span)
+A
+Q * + ins:has(div:has(+ ins.c)#n1) span:last-child
+A
+H <!DOCTYPE html><body><div title="xyz"><!--note--><!--note--><q rel=""></q><section class="c"><span class="big-one a" id="n1" rel="Zed"><div rel="x"><span class="c" title="x" rel=""></span><div class="b a" id="n4" title=""></div></div><section id="n3" title="x"><q id="n2"></q></section><q></q><q class="b big-one"><!--note--><q class="b c"></q></q></span><ins class="big-one"><div class="c b" title="x y" rel="xyz"></div><div class="b"></div></ins></section></div>
+Q section.big-one
+A
+Q .a > section:has(~ section:where(q.c ~ *[rel*="x y"][id*="xyz" i])[rel|="x y" i] ~ div ~ *:nth-child(odd of ins)) > q:has(+ q > div):nth-child(-n+2), div ~ div:has(> section:nth-last-of-type(3n - 1))
+A
+Q :has(> :nth-of-type(-n+2) > *:where(span.c:nth-last-child(even) div.b.a, #n3) ~ *:not(div.b[id|="Zed" i] > span.big-one#n3, *.c)), span:is(span, [class~="xyz" i])
+A 5 6 8
+Q section
+A 5 10
+Q q[class|="x-y" i]:last-child > section:only-child#n4, :only-of-type > ins > div
+A 16 17
+Q span[class]
+A 6 8
+Q div:nth-last-child(-2n+5) ~ div
+A
+Q section:only-of-type + div
+A
+Q * > *:is(:has(> section[title~=""].big-one) ~ span.b).c
+A
+Q span.c
+A 8
+Q q.a[id$="x-y"] div:is(q#n1)
+A
+Q span:where(q, :is(*#n3 section.b ins, div))[rel$="Zed"] :nth-child(-2n+5 of ins ~ q)
+A
+Q *:is(:nth-child(-n+2 of div > section.b ~ section:nth-last-of-type(2n+1))), ins span q
+A
+Q ins
+A 15
+Q q
+A 4 11 12 13 14
+Q section:where(div > q ~ span, div:not(div[rel~="x-y" i] ~ div.a ~ ins:first-child, span.b).big-one ~ *), *[id~="x y" i] + div
+A
+Q :nth-last-of-type(2n+1) + #n2 *, ins[rel="xyz" i] ~ span:nth-child(-n+2)
+A
+Q div:nth-child(-n+2 of *)#n1
+A
+Q ins:first-child
+A
+Q ins:nth-last-of-type(3n - 1)
+A
+Q div:has(+ ins:nth-of-type(n)[rel~="Zed"]) ~ q.a, q
+A 4 11 12 13 14
+Q q[class^="Zed"] + div, ins[class|="x-y" i]
+A
+Q ins:where(ins[id*="xyz"] + section:is(* ~ .b).c + section[id^="x y" i]#n2).a, .b ~ q
+A
+H <!DOCTYPE html><body><q><section><section class="big-one" id="n4"></section><span id="n3"><q class="b" title=""></q><q class="b c" id="n1" title="xyz"><section class="a" title="Zed"></section><span></span><q class="b" title="x-y" rel="x y"></q></q></span></section><ins title="x y"><span><div title=""></div><span class="big-one c"><!--note--><span class="b c"></span><span class="big-one"></span></span><q class="b"><ins id="n3" title="Zed" rel="Zed"></ins></q><div class="b c"><span></span><section></section></div><div class="a c" id="n4" title="x-y"><!--note--></div></span><ins title="Zed"><div title="x"></div><section class="big-one" title="x-y"><span class="b" id="n1" title="x"></span>word</section><ins><ins class="c" rel="x-y"></ins></ins></ins><section class="big-one" title="x y"><section class="b"><section class="c big-one"></section></section><!--note--><div class="big-one" title=""><q></q><span></span><section></section></div></section><section class="a" id="n2"><ins class="b a"><ins class="a"></ins></ins><span class="c big-one"><div class="b big-one"></div><span rel="Zed"></span></span></section><section class="b"><span title="x y" rel="xyz"><div></div></span>word<div class="c" id="n4"><q class="b c"></q></div><section class="a"><section class="c big-one" id="n3" rel="Zed"></section><q rel="x"></q></section></section></ins><ins title="Zed"><div rel="x"></div><q class="b" rel="Zed"><!--note--></q><section class="c" title="x"><!--note--><q class="b a"><q rel="Zed"></q><q title="x-y"></q></q></section><div class="big-one b" title="xyz"></div><section class="c a" id="n4" title="x"><ins class="c b"></ins></section></ins></q><section class="big-one b" title="Zed">word<ins class="c big-one" id="n3" rel=""><q><div title="Zed"></div></q><div class="b big-one" id="n4" title="x"><section><ins class="big-one"></ins></section><ins class="big-one"><section></section><span title="x-y"></span></ins><q title="Zed"><span rel="x"></span><q></q></q></div><section class="a" id="n4"><q title="" rel="x-y"><q></q></q></section><q class="big-one b"><section><span></span><!--note--></section><span title="x-y"><!--note--></span><span class="a b" title="x y" rel="x-y"><div title="Zed"></div></span></q></ins><div rel="Zed"><div class="c a" id="n1"><div></div><q><section rel="x-y"></section><q></q></q></div><span><div title=""><ins class="a c"></ins><span title="x"></span>word</div><q><section></section><span class="a"></span><ins class="big-one"></ins></q></span></div><div id="n2" title="Zed"><section class="big-one a" title="x y"><div id="n3">word</div></section></div></section><ins class="big-one a"><q title="xyz"><!--note--><!--note--><div class="b big-one"></div><div class="a"><q id="n3"><div class="big-one" title=""></div><section id="n4"></section><q class="c b" id="n2" title="" rel="x y"></q></q><q title=""><span class="c big-one"></span></q><section class="a" rel="Zed"></section><span class="big-one"><q title=""></q><span id="n3" title="x y"></span></span></div><q class="c big-one"><section title="x"><span class="big-one" id="n2"></span></section></q></q><ins><span title="xyz"><div rel="xyz">word<q class="c big-one" title="x-y"></q><div></div></div><ins id="n3"><q></q></ins><div id="n2" title=""><ins></ins><div></div><span></span></div><span></span><span class="b c" title="x"></span></span></ins><q class="a c"><q rel="xyz"><q class="big-one a" title="x"></q><div id="n1" title="xyz"><section title="x-y"></section></div><div><div></div></div></q>word<section><!--note--><span class="c" id="n2"></span></section><section class="b" rel="x-y"><section rel="xyz"><ins class="c" rel="xyz"></ins><div class="a"></div>word</section><ins rel="x"><q title="x y"></q><span class="b a" title="xyz"></span></ins><div title="Zed"><div class="b" rel="x-y"></div><!--note-->word</div></section><section><span class="big-one b" rel="x-y"><section class="big-one a" id="n2"></section><div class="c"></div><section id="n3" title="x y"></section></span><span class="big-one"><q class="b big-one" title="x"></q></span></section></q><ins><q title="Zed"><ins class="b" title="Zed"></ins></q><span id="n4" title="x"></span><!--note--><q class="c">word<!--note--><div rel="xyz"><q class="big-one c"></q><span title="x"></span></div><section><q></q></section></q><q rel="x"></q></ins><span class="a"></span></ins><span></span>
+Q section.big-one
+A 5 26 30 32 49 61 98 150
+Q span#n1
+A 27
+Q span[title] *:nth-child(2n+1) ins:only-child
+A
+Q * q
+A 3 7 8 11 18 34 47 50 53 55 56 57 63 71 73 75 76 77 86 88 93 101 104 107 108 112 114 120 123 130 131 132 144 154 156 159 161 164 165
+Q span
+A 6 10 13 15 16 17 21 27 35 40 42 44 70 72 79 80 81 89 92 95 109 111 113 116 118 127 128 129 138 145 149 153 158 162 166 167
+Q div *.a div:not(*:nth-last-of-type(n).a + section:nth-of-type(3n - 1)[rel^="xyz" i])
+A 85 99
+Q section > span
+A 6 27 40 44 79 116 138 149 153
+Q span[title*="Zed"]:nth-child(+2n of div.a:first-of-type) > :nth-child(-n+2 of ins:only-of-type ~ span#n3 [title^="xyz"]) .big-one, q
+A 3 7 8 11 18 34 47 50 53 55 56 57 63 71 73 75 76 77 86 88 93 101 104 107 108 112 114 120 123 130 131 132 144 154 156 159 161 164 165
+Q span:nth-child(2 of section:has(~ *:nth-last-child(3)):empty > div, div:has(~ [class|="x y"]):nth-child(n of ins:nth-last-of-type(+2n):nth-last-child(odd) + div[rel*="x-y"]) div > :has(> *)) div, :nth-last-of-type(3) + *:where(div .b ~ ins.big-one:nth-child(3 of section.big-one)):nth-child(+2n of q[rel|=""][title$="xyz"])
+A
+Q q:last-child
+A 8 11 47 50 55 57 71 73 75 76 77 86 88 93 107 114 123 154 164 165
+Q section > div:not(:nth-child(n of span + *[id="Zed" i]))
+A 33 46 83 97 99 142 146
+Q ins:nth-child(2n+1 of #n4):has(+ section#n1:first-of-type q:first-child)
+A
+Q q
+A 3 7 8 11 18 34 47 50 53 55 56 57 63 71 73 75 76 77 86 88 93 101 104 107 108 112 114 120 123 130 131 132 144 154 156 159 161 164 165
+Q span
+A 6 10 13 15 16 17 21 27 35 40 42 44 70 72 79 80 81 89 92 95 109 111 113 116 118 127 128 129 138 145 149 153 158 162 166 167
+Q ins
+A 12 19 24 28 29 38 39 51 60 62 67 68 91 96 100 117 122 125 141 143 155 157
+Q section ~ ins:has(~ ins:where(section).a + q#n4)
+A
+Q span:first-child ~ :only-of-type
+A 22 24 46 48 73
+Q :has(~ ins:where(.b)) q span:first-of-type
+A
+Q div > section q, :last-of-type ~ div:nth-last-of-type(2n+1)
+A 23 33 46 58 97 121 124 126 135 142 146
+Q span[id|="xyz"]
+A
+Q ins#n2:nth-child(-2n+5)
+A
+Q *.big-one ins[id*="x-y"], ins:only-child
+A 19 29 39 60 67 157
+Q q
+A 3 7 8 11 18 34 47 50 53 55 56 57 63 71 73 75 76 77 86 88 93 101 104 107 108 112 114 120 123 130 131 132 144 154 156 159 161 164 165
+Q section
+A 4 5 9 22 26 30 31 32 36 37 43 48 49 54 59 61 66 69 74 78 87 94 98 106 110 115 134 137 139 140 148 150 152 163
+H <!DOCTYPE html><body><section class="big-one a"><section class="b c"><div class="big-one b" title="x" rel="xyz"><ins class="big-one" id="n1" title="xyz"><span></span></ins><!--note--><span id="n3"><section id="n3" title="xyz"></section><span></span><span class="b a"></span></span><span></span></div><span class="c"></span></section></section><div class="b big-one" id="n3" title=""></div>
+Q ins#n2:first-child
+A
+Q div, ins[rel] + ins
+A 5 14
+Q div#n4.big-one + section.b:nth-child(odd of .a), span:where(div[title$="Zed"] + section[title~="x y" i])
+A
+Q div:has(> q#n4:has(+ span)), *:nth-of-type(3)
+A
+Q span
+A 7 8 10 11 12 13
+Q span#n4
+A
+Q section#n3
+A 9
+Q q[title], span
+A 7 8 10 11 12 13
+Q div[rel$="x-y"] + ins[class^="x"]:has(> q[title^="x-y"] ~ q), ins
+A 6
+Q span[id$="x-y"], span ~ ins ins.a
+A
+Q [class*="x"]
+A
+Q [class^="Zed"], section#n1:nth-last-of-type(3n - 1)
+A
+Q section.big-one:last-child, div
+A 5 14
+Q *#n1
+A 6
+Q section q
+A
+Q .c
+A 4 13
+Q q + section:not(:nth-child(-n+2), ins:nth-child(even of .a section, .a))
+A
+Q span > :last-child
+A 11
+Q span.b q, q#n1
+A
+Q :last-child *#n1 section[id="x y"]
+A
+Q section.big-one
+A 3
+Q q[rel^="x-y" i] div
+A
+Q *:nth-child(even of ins#n1 ~ #n4)[title="Zed"] > *
+A
